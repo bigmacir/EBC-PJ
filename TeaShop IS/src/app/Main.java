@@ -30,6 +30,4 @@ public class Main {
             System.out.println("Product not found!");
         }
     }
-    //Pá 1. 1.: model
-    //TODO: Do TeaProduct přidat abstraktní metodu (např. getDetails()), ať je polymorfismus dobře vidět.
 }
