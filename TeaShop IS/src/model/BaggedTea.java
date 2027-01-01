@@ -28,7 +28,8 @@ public class BaggedTea extends TeaProduct {
 
     @Override
     public String toString() {
-        return "BaggedTea{" +
+        return super.toString() + '\n' +
+                "BaggedTea{" +
                 "bagsCount=" + bagsCount +
                 ", individualWrapping=" + individualWrapping +
                 '}';

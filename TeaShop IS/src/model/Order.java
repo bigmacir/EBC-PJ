@@ -12,7 +12,7 @@ public class Order {
     private final Customer customer;
     private final List<OrderItem> items = new ArrayList<>();
 
-    public Order(Customer customer, OrderStatus status, LocalDate orderDate, String orderNumber) {
+    public Order(Customer customer, String orderNumber) {
         this.customer = customer;
         this.status = OrderStatus.CREATED;
         this.orderDate = LocalDate.now();

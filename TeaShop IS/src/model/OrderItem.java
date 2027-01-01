@@ -5,7 +5,7 @@ public class OrderItem {
     private int quantity;
     private double unitPrice;
 
-    public OrderItem(String productID, int quantity, double unitPrice) {
+    public OrderItem(String productId, int quantity, double unitPrice) {
         this.productId = productId;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
@@ -19,11 +19,11 @@ public class OrderItem {
         this.unitPrice = unitPrice;
     }
 
-    public String getProductID() {
+    public String getProductId() {
         return productId;
     }
 
-    public void setProductID(String productID) {
+    public void setProductId(String productID) {
         this.productId = productID;
     }
 
