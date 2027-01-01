@@ -76,4 +76,6 @@ public abstract class TeaProduct {
                 ", stockQuantity=" + stockQuantity +
                 '}';
     }
+
+    public abstract String getDetails();
 }

@@ -36,4 +36,10 @@ public class LooseLeafTea extends TeaProduct {
                 ", recommendedTemp=" + recommendedTemp +
                 '}';
     }
+
+    @Override
+    public String getDetails() {
+        return "Sypaný čaj, " + getPackageWeightGrams() + " g, doporučená teplota "
+                + getRecommendedTemp() + " °C";
+    }
 }

@@ -34,4 +34,10 @@ public class BaggedTea extends TeaProduct {
                 ", individualWrapping=" + individualWrapping +
                 '}';
     }
+
+    @Override
+    public String getDetails() {
+        return "Porcovaný čaj, " + getBagsCount() + " sáčků, "
+                + (isIndividualWrapping() ? "jednotlivě balené" : "bez jednotlivého balení");
+    }
 }
