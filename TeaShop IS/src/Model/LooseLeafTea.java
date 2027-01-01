@@ -1,4 +1,4 @@
-package Model;
+package model;
 
 public class LooseLeafTea extends TeaProduct {
     private int packageWeightGrams;

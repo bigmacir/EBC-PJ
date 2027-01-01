@@ -1,4 +1,4 @@
-package Model;
+package model;
 
 public class Customer {
     private String customerId;
@@ -27,10 +27,6 @@ public class Customer {
 
     public boolean isVipMember() {
         return isVipMember;
-    }
-
-    public void setCustomerId(String customerId) {
-        this.customerId = customerId;
     }
 
     public void setFullName(String fullName) {

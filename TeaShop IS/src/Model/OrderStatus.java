@@ -1,8 +1,8 @@
-package Model;
+package model;
 
 public enum OrderStatus {
     CREATED,
     PROCESSING,
     EXPORTED,
-    CANCELED
+    CANCELLED
 }

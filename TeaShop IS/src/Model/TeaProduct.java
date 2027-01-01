@@ -1,4 +1,4 @@
-package Model;
+package model;
 
 import java.util.Objects;
 
@@ -20,10 +20,6 @@ public abstract class TeaProduct {
 
     public String getId() {
         return id;
-    }
-
-    public void setId(String newId) {
-        this.id = newId;
     }
 
     public String getName() {

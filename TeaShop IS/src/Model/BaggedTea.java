@@ -1,39 +1,36 @@
-package Model;
+package model;
 
 public class BaggedTea extends TeaProduct {
-    private int packageWeightGrams;
-    private int recommendedTemp;
+    private int bagsCount;
+    private boolean individualWrapping;
 
-    public BaggedTea(String newId, String newName, String newOriginCountry,
-                         double newUnitPrice, int newStockQuantity, int newPackageWeightGrams,
-                         int newRecommendedTemp) {
+    public BaggedTea(String newId, String newName, String newOriginCountry, double newUnitPrice, int newStockQuantity, int bagsCount, boolean individualWrapping) {
         super(newId, newName, newOriginCountry, newUnitPrice, newStockQuantity);
-        this.packageWeightGrams = newPackageWeightGrams;
-        this.recommendedTemp = newRecommendedTemp;
+        this.bagsCount = bagsCount;
+        this.individualWrapping = individualWrapping;
     }
 
-    public int getPackageWeightGrams() {
-        return packageWeightGrams;
+    public int getBagsCount() {
+        return bagsCount;
     }
 
-    public void setPackageWeightGrams(int newPackageWeightGrams) {
-        this.packageWeightGrams = newPackageWeightGrams;
+    public void setBagsCount(int bagsCount) {
+        this.bagsCount = bagsCount;
     }
 
-    public int getRecommendedTemp() {
-        return recommendedTemp;
+    public boolean isIndividualWrapping() {
+        return individualWrapping;
     }
 
-    public void setRecommendedTemp(int newRecommendedTemp) {
-        this.recommendedTemp = newRecommendedTemp;
+    public void setIndividualWrapping(boolean individualWrapping) {
+        this.individualWrapping = individualWrapping;
     }
 
     @Override
     public String toString() {
-        return super.toString() + '\n' +
-                "BaggedTea{" +
-                "packageWeightGrams=" + packageWeightGrams +
-                ", recommendedTemp=" + recommendedTemp +
+        return "BaggedTea{" +
+                "bagsCount=" + bagsCount +
+                ", individualWrapping=" + individualWrapping +
                 '}';
     }
 }

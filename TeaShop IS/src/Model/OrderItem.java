@@ -1,20 +1,30 @@
-package Model;
+package model;
 
 public class OrderItem {
-    private String productID;
+    private String productId;
     private int quantity;
+    private double unitPrice;
 
-    public OrderItem(String productID, int quantity) {
-        this.productID = productID;
+    public OrderItem(String productID, int quantity, double unitPrice) {
+        this.productId = productId;
         this.quantity = quantity;
+        this.unitPrice = unitPrice;
+    }
+
+    public double getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(double unitPrice) {
+        this.unitPrice = unitPrice;
     }
 
     public String getProductID() {
-        return productID;
+        return productId;
     }
 
     public void setProductID(String productID) {
-        this.productID = productID;
+        this.productId = productID;
     }
 
     public int getQuantity() {
