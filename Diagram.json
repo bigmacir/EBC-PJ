@@ -1,0 +1,566 @@
+{
+  "version": "32.7.0",
+  "pages": [
+    {
+      "id": "uY3UQMRGXn6f3lHcZbIv",
+      "name": "Stránka-1",
+      "cells": [
+        {
+          "id": "1",
+          "type": "layer"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-2",
+          "type": "node",
+          "parent": "1",
+          "metadata": {
+            "mermaidData": "{\n  \"data\": \"classDiagram\\n    class TeaProduct {\\n        <<abstract>>\\n        -String id\\n        -String name\\n        -String originCountry\\n        -double unitPrice\\n        -int stockQuantity\\n        +getId() String\\n        +getName() String\\n        +getUnitPrice() double\\n        +getStockQuantity() int\\n        +setStockQuantity(int quantity) void\\n    }\\n\\n    class LooseLeafTea {\\n        -int packageWeightGrams\\n        -int recommendedTemp\\n        +getPackageWeightGrams() int\\n        +getRecommendedTemp() int\\n    }\\n\\n    class BaggedTea {\\n        -int bagsCount\\n        -boolean individualWrapping\\n        +getBagsCount() int\\n        +isIndividualWrapping() boolean\\n    }\\n\\n    class Customer {\\n        -String customerId\\n        -String fullName\\n        -String email\\n        -boolean isVipMember\\n        +getCustomerId() String\\n        +getFullName() String\\n        +isVipMember() boolean\\n    }\\n\\n    class OrderItem {\\n        -String productId\\n        -int quantity\\n        +getProductId() String\\n        +getQuantity() int\\n    }\\n\\n    class OrderStatus {\\n        <<enumeration>>\\n        CREATED\\n        PROCESSING\\n        EXPORTED\\n        CANCELLED\\n    }\\n\\n    class Order {\\n        -String orderNumber\\n        -LocalDate orderDate\\n        -OrderStatus status\\n        -Customer customer\\n        -List~OrderItem~ items\\n        +calculateTotalPrice() double\\n        +addItem(OrderItem item) void\\n    }\\n\\n    class TeaShopService {\\n        -List~TeaProduct~ catalog\\n        -List~Order~ orders\\n        +addProduct(TeaProduct product) void\\n        +findByName(String name) Optional~TeaProduct~\\n        +getAllProducts() List~TeaProduct~\\n        +createOrder(Customer customer, List~OrderItem~ items) Order\\n        +generateSalesReport() String\\n        +saveData(String filepath) void\\n        +loadData(String filepath) void\\n    }\\n\\n    TeaProduct <|-- LooseLeafTea : Dědění (is-a)\\n    TeaProduct <|-- BaggedTea : Dědění (is-a)\\n    Order \\\"1\\\" --> \\\"1\\\" Customer : Asociace (vlastník)\\n    Order \\\"1\\\" *-- \\\"*\\\" OrderItem : Kompozice (položky)\\n    Order \\\"1\\\" --> \\\"1\\\" OrderStatus : Používá stav\\n    TeaShopService \\\"1\\\" o-- \\\"*\\\" TeaProduct : Agregace (katalog čajů)\\n    TeaShopService \\\"1\\\" o-- \\\"*\\\" Order : Agregace (seznam objednávek)\",\n  \"config\": null,\n  \"version\": \"12\"\n}"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-3",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "TeaProduct",
+          "html": "<b>TeaProduct</b>",
+          "metadata": {
+            "mermaidId": "n:TeaProduct",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#FDF4FF;whiteSpace=wrap;spacingTop=24;fillColor=#FDF4FF;strokeColor=#E879F9;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>TeaProduct</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-4",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "«abstract»"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-5",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "-String id"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-6",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "-String name"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-7",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "-String originCountry"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-8",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "-double unitPrice"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-9",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "-int stockQuantity"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-10",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-11",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "+getId() String"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-12",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "+getName() String"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-13",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "+getUnitPrice() double"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-14",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "+getStockQuantity() int"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-15",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "+setStockQuantity(int quantity) void"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-16",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "LooseLeafTea",
+          "html": "<b>LooseLeafTea</b>",
+          "metadata": {
+            "mermaidId": "n:LooseLeafTea",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F0FDFA;whiteSpace=wrap;fillColor=#F0FDFA;strokeColor=#2DD4BF;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>LooseLeafTea</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-17",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-16",
+          "label": "-int packageWeightGrams"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-18",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-16",
+          "label": "-int recommendedTemp"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-19",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-16"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-20",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-16",
+          "label": "+getPackageWeightGrams() int"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-21",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-16",
+          "label": "+getRecommendedTemp() int"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-22",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "BaggedTea",
+          "html": "<b>BaggedTea</b>",
+          "metadata": {
+            "mermaidId": "n:BaggedTea",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#FFF7ED;whiteSpace=wrap;fillColor=#FFF7ED;strokeColor=#FB923C;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>BaggedTea</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-23",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-22",
+          "label": "-int bagsCount"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-24",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-22",
+          "label": "-boolean individualWrapping"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-25",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-22"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-26",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-22",
+          "label": "+getBagsCount() int"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-27",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-22",
+          "label": "+isIndividualWrapping() boolean"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-28",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "Customer",
+          "html": "<b>Customer</b>",
+          "metadata": {
+            "mermaidId": "n:Customer",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#ECFEFF;whiteSpace=wrap;fillColor=#ECFEFF;strokeColor=#22D3EE;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>Customer</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-29",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "-String customerId"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-30",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "-String fullName"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-31",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "-String email"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-32",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "-boolean isVipMember"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-33",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-34",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "+getCustomerId() String"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-35",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "+getFullName() String"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-36",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-28",
+          "label": "+isVipMember() boolean"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-37",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "OrderItem",
+          "html": "<b>OrderItem</b>",
+          "metadata": {
+            "mermaidId": "n:OrderItem",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F0FDF4;whiteSpace=wrap;fillColor=#F0FDF4;strokeColor=#4ADE80;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>OrderItem</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-38",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-37",
+          "label": "-String productId"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-39",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-37",
+          "label": "-int quantity"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-40",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-37"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-41",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-37",
+          "label": "+getProductId() String"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-42",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-37",
+          "label": "+getQuantity() int"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-43",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "OrderStatus",
+          "html": "<b>OrderStatus</b>",
+          "metadata": {
+            "mermaidId": "n:OrderStatus",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F5F3FF;whiteSpace=wrap;spacingTop=24;fillColor=#F5F3FF;strokeColor=#A78BFA;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>OrderStatus</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-44",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-43",
+          "label": "«enumeration»"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-45",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-43",
+          "label": "CREATED"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-46",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-43",
+          "label": "PROCESSING"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-47",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-43",
+          "label": "EXPORTED"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-48",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-43",
+          "label": "CANCELLED"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-49",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-43"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-50",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "Order",
+          "html": "<b>Order</b>",
+          "metadata": {
+            "mermaidId": "n:Order",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#FEF2F2;whiteSpace=wrap;fillColor=#FEF2F2;strokeColor=#F87171;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>Order</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-51",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "-String orderNumber"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-52",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "-LocalDate orderDate"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-53",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "-OrderStatus status"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-54",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "-Customer customer"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-55",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "-List<OrderItem> items"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-56",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-57",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "+calculateTotalPrice() double"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-58",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "+addItem(OrderItem item) void"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-59",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "TeaShopService",
+          "html": "<b>TeaShopService</b>",
+          "metadata": {
+            "mermaidId": "n:TeaShopService",
+            "mermaidBaseStyle": "swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#FEFCE8;whiteSpace=wrap;fillColor=#FEFCE8;strokeColor=#FACC15;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;",
+            "mermaidBaseValue": "<b>TeaShopService</b>"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-60",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "-List<TeaProduct> catalog"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-61",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "-List<Order> orders"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-62",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-63",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+addProduct(TeaProduct product) void"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-64",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+findByName(String name) Optional<TeaProduct>"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-65",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+getAllProducts() List<TeaProduct>"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-66",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+createOrder(Customer customer, List<OrderItem> items) Order"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-67",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+generateSalesReport() String"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-68",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+saveData(String filepath) void"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-69",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-59",
+          "label": "+loadData(String filepath) void"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-70",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "source": "-yRxZ0NYblektqzcw6Sn-3",
+          "target": "-yRxZ0NYblektqzcw6Sn-16",
+          "label": "Dědění",
+          "metadata": {
+            "mermaidId": "e:TeaProduct->LooseLeafTea#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=block;startSize=8;startFill=0;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.34;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=9.25;",
+            "mermaidBaseValue": "Dědění (is-a)"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-71",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "source": "-yRxZ0NYblektqzcw6Sn-3",
+          "target": "-yRxZ0NYblektqzcw6Sn-22",
+          "label": "Dědění",
+          "metadata": {
+            "mermaidId": "e:TeaProduct->BaggedTea#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=block;startSize=8;startFill=0;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.65;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=9.25;",
+            "mermaidBaseValue": "Dědění (is-a)"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-72",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "label": "Asociace",
+          "metadata": {
+            "mermaidId": "e:Order->Customer#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.27;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;",
+            "mermaidBaseValue": "Asociace (vlastník)"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-74",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-72",
+          "label": "1"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-75",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "source": "-yRxZ0NYblektqzcw6Sn-50",
+          "target": "-yRxZ0NYblektqzcw6Sn-37",
+          "label": "Kompozice",
+          "metadata": {
+            "mermaidId": "e:Order->OrderItem#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=mermaidDiamond;startSize=15;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=3;",
+            "mermaidBaseValue": "Kompozice (položky)"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-77",
+          "type": "node",
+          "parent": "-yRxZ0NYblektqzcw6Sn-75",
+          "label": "*"
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-78",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "source": "-yRxZ0NYblektqzcw6Sn-50",
+          "target": "-yRxZ0NYblektqzcw6Sn-43",
+          "label": "Stav",
+          "metadata": {
+            "mermaidId": "e:Order->OrderStatus#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.73;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;",
+            "mermaidBaseValue": "Používá stav"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-81",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "source": "-yRxZ0NYblektqzcw6Sn-59",
+          "target": "-yRxZ0NYblektqzcw6Sn-3",
+          "label": "Agregace",
+          "metadata": {
+            "mermaidId": "e:TeaShopService->TeaProduct#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=mermaidDiamond;startSize=15;startFill=0;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.34;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=3;",
+            "mermaidBaseValue": "Agregace (katalog čajů)"
+          }
+        },
+        {
+          "id": "-yRxZ0NYblektqzcw6Sn-84",
+          "type": "edge",
+          "parent": "-yRxZ0NYblektqzcw6Sn-2",
+          "source": "-yRxZ0NYblektqzcw6Sn-59",
+          "target": "-yRxZ0NYblektqzcw6Sn-50",
+          "label": "Agregace",
+          "metadata": {
+            "mermaidId": "e:TeaShopService->Order#0",
+            "mermaidBaseStyle": "edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=mermaidDiamond;startSize=15;startFill=0;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.66;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=3;",
+            "mermaidBaseValue": "Agregace (seznam objednávek)"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1354 @@
+<!doctype HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN"> 
+<HTML>
+<HEAD>
+  <META HTTP-EQUIV="Content-type" CONTENT="text/html; charset=windows-1250">
+  <TITLE>PJJ – přednáška 7</TITLE>
+  <link rel="stylesheet" type="text/css" href="styly.css">
+  <link rel="stylesheet" type="text/css" href="print.css" media="print">
+</HEAD>
+
+<BODY>
+<div class="nadpis1">Programovací jazyk Java</div>
+<div class="nadpis2">7. přednáška</div>
+<HR>
+
+<div class="nadpis2b">Obsah</div>
+<ul>
+    <li>Java FX
+    <ul>
+        <li><a href="#uvod">Úvod do JavaFX</a>
+        <li><a href="#okno">Tvorba základního okna aplikace</a>
+        <li><a href="#layouty">Layouty</a>
+        <li><a href="#bindings">Datové vazby (Bindings)</a>
+        <li><a href="#fxml">FXML</a>
+        <li><a href="#kontroler">Kontroler</a>
+        <li><a href="#SceneBuilder">SceneBuilder</a>
+        <li><a href="#DragAndDrop">Drag and Drop</a>
+        <li><a href="#vizualniprvky">Vizuální prvky knihovny JavaFX</a>
+        <li><a href="#animace">Animace</a>
+    </ul>
+    <li>Moderní jazykové konstrukce Javy
+    <ul>
+        <li><a href="#var">var</a>
+        <li><a href="#records">Records</a>
+        <li><a href="#switchexpressions">Switch expressions</a>
+        <li><a href="#patternmatching">Pattern matching</a>
+        <li><a href="#textblocks">Text blocks</a>
+    </ul>        
+</ul>
+<hr>
+<div class="nadpis2b" id="uvod">Úvod do JavaFX</div>
+
+<div class="nadpis3">Co je JavaFX?</div>
+<ul>
+    <li>JavaFX je framework pro tvorbu grafických uživatelských rozhraní (GUI) v Javě.
+    <li>Používá moderní technologie pro tvorbu bohatých desktopových aplikací.
+    <li>Podporuje vývoj aplikací pro různé platformy (Windows, macOS, Linux).
+</ul>
+
+<div class="nadpis3">Historie prostředí jazyka Java pro tvorbu GUI (Graphical User Interface)</div>
+<ol>
+    <li><b>Java AWT (Abstract Window Toolkit) – 1995</b>
+    <ul>
+        <li>V roce 1995 byla představena první knihovna pro tvorbu GUI v Javě, AWT. AWT poskytovalo základní komponenty pro tvorbu grafických uživatelských rozhraní (např. tlačítka,
+            textová pole, okna).
+        <li>AWT bylo postaveno na nativních komponentách operačního systému, což znamenalo, že GUI vypadalo odlišně na různých platformách.
+    </ul>
+    <li><b>Swing – 1997</b>
+    <ul>
+        <li>V roce 1997, s verzí Java 1.2, byla představena nová knihovna Swing, která rozšířila možnosti AWT pro modernější a flexibilnější tvorbu GUI.
+        <li>Swing byl postaven na čistě Java-kódu (bez závislosti na nativních knihovnách), což znamenalo jednotnější vzhled a chování napříč platformami.
+        <li>Swing přinesl pokročilejší komponenty a lepší možnosti pro přizpůsobení vzhledu aplikace.
+    </ul>
+    <li><b>JavaFX – 2008</b>
+    <ul>
+        <li>V roce 2008 byla uvedena JavaFX, moderní platforma pro tvorbu GUI aplikací, která umožňuje lepší práci s grafikou, animacemi a multimédii.
+        <li>JavaFX byla navržena jako moderní alternativa k Swingu s cílem nabídnout modernější a atraktivnější uživatelská rozhraní, podporu pro 2D a 3D grafiku, a možnost
+            snadné integrace s webovými aplikacemi.
+        <li>JavaFX používá vlastní, platformově nezávislé vizuální komponenty.
+        <li>JavaFX se postupně stala doporučovanou volbou pro GUI v Javě, zejména s příchodem Java 8.
+    </ul>
+    <li><b>JavaFX a současnost</b>
+    <ul>
+        <li>JavaFX byla oddělena od JDK počínaje JDK 11 (2018).
+        <li>Dnes je JavaFX stále podporována, ale již není součástí standardního balíčku JDK, ačkoli se stále používá pro vývoj moderních GUI aplikací v Javě.
+    </ul>
+</ol>
+
+<div class="nadpis3">Výhody JavaFX pro moderní aplikace</div>
+<ul>
+    <li><b>Bohaté grafické uživatelské rozhraní:</b> Flexibilní widgety (GUI komponenty, se kterými může uživatel interagovat, nebo které zobrazují nějaké informace).  
+    <li><b>Podpora multimédií:</b> Vkládání videa, zvuků a obrázků do aplikací.
+    <li><b>Podpora animací:</b> Snadná implementace animací a přechodů.
+    <li><b>CSS styling:</b> Možnost použít CSS pro přizpůsobení vzhledu aplikace.
+    <li><b>Podpora pro 3D grafiku:</b> Tvorba 3D scén a interaktivní grafiky.
+    <li><b>Funkce pro moderní aplikace:</b> Možnost připojení k webovým službám, databázím a síťovým aplikacím.
+</ul>
+
+<div class="nadpis4">Příklady widgetů v JavaFX</div>
+<ul>
+    <li>Button (tlačítko v roli spínače, po kliknutí se vrátí do původního stavu)
+    <li>ToggleButton (tlačítko v roli přepínače, po kliknutí se zapne, po druhém vypne)
+    <li>TextField (textové pole)
+    <li>Label (popisek)
+    <li>ComboBox (rozevírací seznam)
+    <li>TableView (tabulka)
+    <li>ListView (seznam)
+    <li>CheckBox (zaškrtávací políčko)
+    <li>RadioButton (radio tlačítko)
+</ul>
+
+<img src="img/uicontrols.png">
+
+<hr>
+
+<div class="nadpis2b" id="okno">Tvorba základního okna aplikace</div>
+<p>JavaFX aplikace se skládá z několika základních částí:</p>
+<ol>
+    <li>Třída <tt>Application</tt>:
+    <ul>
+        <li>Každá JavaFX aplikace musí dědit od třídy <tt>Application</tt>.
+        <li>Hlavní metoda, která se vykonává při spuštění aplikace, je <tt>start()</tt>.
+    </ul>
+    <li>Metoda <tt>start()</tt>:
+    <ul>
+        <li>Tato metoda je automaticky volána při spuštění aplikace a slouží k vytvoření a zobrazení uživatelského rozhraní.
+        <li>Parametr <tt>Stage</tt> = hlavní okno aplikace, jakési jeviště, kde se mohou střídat jednotlivé scény <tt>Scene</tt>.
+    </ul>
+</ol>
+
+<p>Následující jednoduchý příklad zobrazí okno s textem "Ahoj, světe!".</p>
+<pre>
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+
+public class HelloApplication extends Application {
+    @Override
+    public void start(Stage primaryStage) {
+        // Vytvoření komponent
+        Label label = new Label("Ahoj, světe!");
+
+        // Layout
+        StackPane root = new StackPane();
+        root.getChildren().add(label);
+
+        // Vytvoření scény a nastavení na stage
+        Scene scene = new Scene(root, 300, 250);
+        primaryStage.setTitle("JavaFX Aplikace");
+        primaryStage.setScene(scene);
+        primaryStage.show(); // Zobrazení okna
+    }
+
+    public static void main(String[] args) {
+        launch(args); // Spuštění aplikace
+    }
+}
+</pre>
+
+<img src="img/HelloJavaFXapp.png">
+
+<hr>
+
+<div class="nadpis2b" id="layouty">Layouty</div>
+
+<p>V JavaFX existuje několik rozložení (layoutů), které usnadňují organizaci a správu pozic vizuálních komponent ve scéně. Každý layout má své specifické vlastnosti a je vhodný pro různé scénáře.</p>
+
+<div class="nadpis3">HBox (Horizontal Box)</div>
+<ul>
+<li><tt>HBox</tt> je kontejner, který uspořádává své děti horizontálně, tedy vedle sebe. Každý prvek je umístěn v řadě a lze nastavit mezery mezi jednotlivými komponentami.
+<li>Používá se, když chcete uspořádat komponenty v horizontální řadě.
+<li>Příklad použití:
+</ul>
+
+<pre>
+Button btn1 = new Button("Button 1");
+Button btn2 = new Button("Button 2");
+Button btn3 = new Button("Button 3");
+
+HBox hbox = new HBox(10); // Mezera 10 pixelů mezi prvky
+hbox.getChildren().addAll(btn1, btn2, btn3);
+
+Scene scene = new Scene(hbox, 300, 200);
+</pre>
+
+<div class="rectangle600x350">
+<br>
+<img src="img/hbox.gif">
+</div>
+
+<div class="nadpis3">VBox (Vertical Box)</div>
+<ul>
+<li><tt>VBox</tt> je kontejner, který uspořádává své děti vertikálně, tedy jeden pod druhým. Také umožňuje nastavit mezery mezi komponentami.
+<li>Používá se pro vertikální rozložení komponent.
+<li>Příklad použití:                    
+</ul>
+
+<pre>
+VBox vbox = new VBox(10); // 10 je mezera mezi komponentami
+vbox.getChildren().addAll(label1, textField1, button1);
+
+Scene scene = new Scene(vbox, 300, 200);
+</pre>
+
+<div class="rectangle600x400">
+<br>
+<img src="img/vbox.gif">
+</div>
+
+<div class="nadpis3">GridPane</div>
+<ul>
+<li><tt>GridPane</tt> umožňuje uspořádat komponenty do tabulky nebo mřížky s definovanými řádky a sloupci. Každý prvek může být umístěn na konkrétní pozici v gridu pomocí indexu řádku a sloupce.
+<li>Vhodné pro formuláře, tabulky a mřížková rozložení.
+<li>Příklad použití:                    
+</ul>
+
+<pre>
+GridPane grid = new GridPane();
+grid.setVgap(10); // Vertikální mezera
+grid.setHgap(10); // Horizontální mezera
+grid.add(label1, 0, 0); // Umístí label1 do pozice (0,0)
+grid.add(textField1, 1, 0); // Umístí textField1 do pozice (1,0)
+
+Scene scene = new Scene(grid, 300, 200);
+</pre>
+
+<img src="img/GridPane.png">               
+
+
+<div class="nadpis3">BorderPane</div>
+<ul>
+<li><tt>BorderPane</tt> rozděluje scénu na pět oblastí: <b>top</b>, <b>bottom</b>, <b>left</b>, <b>right</b> a <b>center</b>. Komponenty jsou umístěny do těchto oblastí.
+<img src="img/BorderPane.png">
+<li>Vhodné v situacích, kdy potřebujete rozvrhnout uživatelské rozhraní do jasně definovaných oblastí s pevně danými pozicemi. Umožňuje umístit prvky do pěti specifických oblastí:
+    <ul>
+    <li><b>Top</b> – horní část okna, často využívaná pro záhlaví, menu nebo navigační lištu.
+    <li><b>Bottom</b> – dolní část okna, typicky pro stavový řádek, ovládací tlačítka nebo informace o stavu aplikace.
+    <li><b>Left</b> – levá část okna, vhodná pro postranní nabídky, navigační lišty nebo seznamy.
+    <li><b>Right</b> – pravá část okna, může být použita pro dodatečné informace, možnosti, nástroje nebo ovládací prvky.
+    <li><b>Center</b> – střední část, nejčastěji vyhrazená pro hlavní obsah aplikace, jako je textový obsah, tabulka, formulář apod.
+    </ul>
+<li>Příklad použití:                    
+</ul>
+
+<pre>
+BorderPane borderPane = new BorderPane();
+borderPane.setTop(topButton);
+borderPane.setBottom(bottomButton);
+borderPane.setLeft(leftButton);
+borderPane.setRight(rightButton);
+borderPane.setCenter(centerButton);
+
+Scene scene = new Scene(borderPane, 400, 300);
+</pre>
+
+<p>Ukázka použití layoutu <b>BorderPane</b>: <b>HBox</b> vložený do oblasti <b>Top</b> a <b>VBox</b> vložený do oblasti <b>Left</b>.</p>
+
+<img src="img/VBox_and_HBox_in_BorderPane.png">            
+
+
+<div class="nadpis3">StackPane</div>
+<ul>
+<li><tt>StackPane</tt> ukládá prvky na sebe, přičemž každý další prvek překrývá ten předchozí.
+<li>Využívá se, když je potřeba mít několik prvků přes sebe, například text na obrázku.
+<li>Příklad použití:                    
+</ul>
+
+<pre>
+StackPane stack = new StackPane();
+Rectangle helpIcon = new Rectangle(30.0, 25.0);
+helpIcon.setFill(new LinearGradient(0,0,0,1, true, CycleMethod.NO_CYCLE,
+    new Stop[]{
+    new Stop(0,Color.web("#4977A3")),
+    new Stop(0.5, Color.web("#B0C6DA")),
+    new Stop(1,Color.web("#9CB6CF")),}));
+helpIcon.setStroke(Color.web("#D0E6FA"));
+helpIcon.setArcHeight(3.5);
+helpIcon.setArcWidth(3.5);
+
+Text helpText = new Text("?");
+helpText.setFont(Font.font("Verdana", FontWeight.BOLD, 18));
+helpText.setFill(Color.WHITE);
+helpText.setStroke(Color.web("#7080A0")); 
+
+stack.getChildren().addAll(helpIcon, helpText);
+stack.setAlignment(Pos.CENTER_RIGHT);     // Right-justify nodes in stack
+StackPane.setMargin(helpText, new Insets(0, 10, 0, 0)); // Center "?"
+</pre>
+
+<p>VÝSLEDEK: Tlačítko s otazníkem v pravém horním rohu předchozího obrázku.</p>
+
+
+
+<div class="nadpis3">FlowPane</div>
+<ul>
+<li><tt>FlowPane</tt> uspořádává prvky podobně jako <tt>HBox</tt> nebo <tt>VBox</tt>, ale umožňuje, aby prvky automaticky přecházely na další řádek/sloupec, pokud se nevejdou do jedné řady.
+<li>Prvky se vkládají v „proudu“ podle prostoru.
+<li>Příklad použití (kód celé aplikace):                    
+</ul>
+
+<pre>
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.FlowPane;
+import javafx.stage.Stage;
+
+public class FlowPaneExample extends Application {
+
+    @Override
+    public void start(Stage primaryStage) throws Exception {
+        Button button1 = new Button("Button1");
+
+        Button button2 = new Button("Button2");
+        button2.setPrefSize(100, 100);
+
+        TextField textField = new TextField("Text Field");
+        textField.setPrefWidth(110);
+
+        CheckBox checkBox = new CheckBox("Check Box");
+
+        RadioButton radioButton = new RadioButton("Radio Button");
+
+        FlowPane root = new FlowPane(Orientation.HORIZONTAL);
+        root.setHgap(10);
+        root.setVgap(20);
+        root.setPadding(new Insets(15,15,15,15));
+        root.getChildren().addAll(button1, button2, textField, checkBox, radioButton);
+
+        Scene scene = new Scene(root, 400, 200);
+
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+</pre>
+    
+<div class="rectangle600x350">
+<br>
+<img src="img/FlowPane.gif">
+</div>
+
+<div class="nadpis3">Další layouty</div>
+<ul>
+<li><tt>TilePane</tt> uspořádává prvky do mřížky stejných velikostí (dlaždic). Prvky jsou uspořádány do řádků nebo sloupců, přičemž každá "dlaždice" má stejnou velikost, což zajišťuje konzistentní a pravidelný vzhled. Ideální pro zobrazení stejnorodých položek jako jsou galerie obrázků, tlačítka stejné velikosti nebo seznam ikon.
+<li><tt>AnchorPane</tt> umožňuje přesné umístění komponent pomocí ukotvení okrajů prvků k hranám kontejneru. To znamená, že můžeme určit, jak daleko má být prvek od konkrétních hran (Top, Bottom, Left, Right) okna, i když se velikost okna změní. Lze použít v kombinaci s dalšími layouty, pokud je třeba mít některé prvky pevně umístěné a jiné dynamicky rozvržené.
+</ul>     
+
+<hr>
+
+<div class="nadpis2b" id="bindings">Datové vazby (Bindings)</div>
+
+<p>
+Datové vazby (Bindings) v JavaFX umožňují propojit hodnoty mezi různými vlastnostmi (properties) uživatelského rozhraní a jiných objektů tak, aby při změně jedné hodnoty došlo automaticky 
+k aktualizaci propojené hodnoty. To usnadňuje vytváření dynamických a reaktivních uživatelských rozhraní bez nutnosti manuálního sledování změn.
+</p>
+
+<div class="nadpis3">Princip datových vazeb v JavaFX</div>
+ 
+<ul>
+<li>V JavaFX jsou k dispozici speciální třídy nazývané <b>Properties</b> (např. <tt>StringProperty</tt>, <tt>IntegerProperty</tt>, <tt>DoubleProperty</tt>), které obsahují hodnoty a umožňují 
+    jejich sledování a propojení.
+<li>Vlastnosti mohou být propojeny mezi sebou, což vede k tomu, že změna hodnoty jedné vlastnosti automaticky způsobí změnu hodnoty jiné propojené vlastnosti.
+<li>V aplikacích postavených na JavaFX jsou vazby (bindings) velmi užitečné pro zjednodušení interakce mezi grafickými komponentami a vnitřními datovými modely. Vazby umožňují automatickou 
+    synchronizaci hodnot mezi objekty, což minimalizuje potřebu psát složitý kód pro zpracování změn mezi komponentami.
+<li>Vazby se používají k propojení vizuálních komponent (např. <tt>TextField</tt>, <tt>Label</tt>, <tt>Slider</tt>, <tt>ProgressBar</tt>, atd.) s datovými objekty (např. <tt>IntegerProperty</tt>,
+    <tt>StringProperty</tt>, <tt>BooleanProperty</tt>, atd.). Pokud se hodnota v jednom objektu změní, automaticky se to projeví na propojených objektech. Příklady:
+    <ul>
+    <li><b>ProgressBar</b> zobrazuje průběh zpracování úlohy („kolik je hotovo“). Díky vazbám se změna hodnoty proměnné automaticky projeví v ProgressBaru.
+        <img src="img/ProgressBar.png">
+    <li>Uživatel může zadat číselnou hodnotu jak pohybem posuvníku <b>Slideru</b>, tak vepsáním čísla do <b>TextFieldu</b>. Díky vazbám se při pohybu posuvníku dynamicky mění číslo v <b>TextFieldu</b> 
+        a naopak číslo zapsané do <b>TextFieldu</b> způsobí přesun posuvníku <b>Slideru</b>.
+        <img src="img/Slider-TextField-bindings.png">
+    </ul>    
+<li>Vazby jsou rovněž užitečné pro řízení <b>aktivace nebo deaktivace komponent</b> na základě jiných hodnot. Například můžete automaticky zapnout nebo vypnout tlačítko podle toho, zda je vyplněné 
+    textové pole. To se zajistí pomocí vazby mezi hodnotou v <b>TextField</b> a vlastností <b>disable</b> tlačítka.
+<li>Vazby lze využít pro <b>animace a transformace</b>, kde se můžete například dynamicky měnit pozici, velikost nebo průhlednost komponent na základě hodnoty jiné vlastnosti.
+<li>Existují dva hlavní typy vazeb: <b>jednosměrná vazba (One-Way Binding)</b> a <b>obousměrná vazba (Two-Way Binding)</b>.
+</ul>
+
+
+<div class="nadpis3">Jednosměrná vazba (One-Way Binding)</div>
+<ul>
+<li>V jednosměrné vazbě je hodnota zdrojového objektu automaticky aktualizována v cílovém objektu, ale změny v cílovém objektu neovlivní zdrojovou hodnotu.
+<li>Příklad: Pokud máme <b>Slider</b>, jeho hodnota bude automaticky aktualizována v proměnné, ale změna hodnoty proměnné neovlivní <b>Slider</b>.
+<li>Používá se metoda <tt>bind()</tt>.
+<li>Ukázka aplikace, kde jsou použity dvě jednosměrné vazby: posun posuvníku na <b>Slideru</b> automaticky způsobí změnu hodnoty proměnné <tt>value</tt> a změna hodnoty proměnné <tt>value</tt> 
+    se automaticky projeví na <b>Labelu</b>.
+</ul>
+
+<pre>
+import javafx.application.Application;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+
+public class OneWayBindingApp extends Application {
+
+    @Override
+    public void start(Stage stage) {
+        // Vytvoření proměnné pro uchování hodnoty
+        IntegerProperty value = new SimpleIntegerProperty(50);
+
+        // Vytvoření Slideru s rozsahem 0 až 100
+        Slider slider = new Slider(0, 100, 50);
+        slider.setShowTickMarks(true);
+        slider.setShowTickLabels(true);
+
+        Label label = new Label(slider.getValue() + "");
+
+        // Jednosměrná vazba: změna hodnoty Slideru se aktualizuje v proměnné
+        value.bind(slider.valueProperty());
+
+        // Jednosměrná vazba: při změně hodnoty proměnné dojde k aktualizaci jejího zobrazení na Labelu
+        label.textProperty().bind(value.asString());
+
+        // Layout pro umístění Slideru a Labelu
+        BorderPane borderPane = new BorderPane();
+        borderPane.setTop(slider);
+        borderPane.setCenter(label);
+        Scene scene = new Scene(borderPane, 300, 150);
+
+        stage.setTitle("One-Way Binding Example");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+</pre>
+
+<img src="img/Slider-Label-one-way-binding.png">
+
+<div class="nadpis3">Obousměrná vazba (Two-Way Binding)</div>
+<ul>
+<li>V obousměrné vazbě se změny jak ve zdrojovém objektu, tak v cílovém objektu automaticky synchronizují (oba objekty jsou vlastně zdrojové i cílové). Když změníme hodnotu 
+    v jednom objektu, tato změna se okamžitě promítne i do druhého objektu a naopak.
+<li>Příklad: Pokud máme <b>Slider</b> a <b>TextField</b>, změny na <b>Slideru</b> se projeví v <b>TextField</b> a změny v <b>TextField</b> se projeví na <b>Slideru</b>.
+<li>Používá se metoda <tt>bindBidirectional()</tt>.
+<li>Následuje ukázka aplikace, kde jsou použity dvě obousměrné vazby: jedna mezi pozicí posuvníku na <b>Slideru</b> a proměnnou <tt>value</tt>, druhá mezi číslem napsaným 
+    v <b>TextFieldu</b> a proměnnou <tt>value</tt>.
+<li>Výsledkem je, že při pohybu posuvníku po <b>Slideru</b> se dynamicky mění číslo v <b>TextFieldu</b> a naopak číslo zapsané do <b>TextFieldu</b> způsobí přesun posuvníku <b>Slideru</b>. 
+</ul>
+
+<pre>
+import javafx.application.Application;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.scene.Scene;
+import javafx.scene.control.Slider;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+public class TwoWayBindingApp extends Application {
+
+    @Override
+    public void start(Stage stage) {
+        // Vytvoření proměnné pro uchování hodnoty
+        IntegerProperty value = new SimpleIntegerProperty(50);
+
+        // Vytvoření Slideru s rozsahem 0 až 100
+        Slider slider = new Slider(0, 100, 50);
+        slider.setShowTickMarks(true);
+        slider.setShowTickLabels(true);
+
+        // Vytvoření TextField pro zobrazení hodnoty
+        TextField textField = new TextField();
+        textField.setText(String.format("%d", (int) value.get()));  // Inicializace TextField
+
+        // Obousměrná vazba: změna na Slideru se promítne do TextField a naopak
+        slider.valueProperty().bindBidirectional(value);
+        textField.textProperty().bindBidirectional(value, new javafx.util.converter.NumberStringConverter());
+
+        // Layout pro umístění Slideru a TextField
+        VBox vbox = new VBox(10, slider, textField);
+        Scene scene = new Scene(vbox, 300, 150);
+
+        stage.setTitle("Two-Way Binding Example");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+</pre>
+
+<img src="img/Slider-TextField-bindings.png">
+
+<hr>
+
+<div class="nadpis2b" id="fxml">FXML</div>
+<ul>
+    <li>Značkovací jazyk založený na XML, který slouží k deklarativní definici uživatelského rozhraní aplikací JavaFX.
+    <li>FXML definuje strukturu uživatelského rozhraní, jeho komponenty, jejich vlastnosti a případně také propojení s obslužnými metodami kontroleru. 
+        Samotné zpracování událostí a aplikační logika jsou obvykle umístěny v kontroleru nebo dalších třídách aplikace.
+    <li>FXML odděluje prezentační vrstu (View) od zbytku aplikace a tím usnadňuje tvorbu aplikací postavených podle návrhových vzorů 
+        MVC (Model-View-Controller) a MVVM (Model-View-ViewModel). 
+    <li>Propojení View s ViewModelem v MVVM je možné díky vazbám (bindings) – viz minulá přednáška.  
+    <li>Umožňuje snadnější čitelnost a editaci uživatelského rozhraní ve srovnání s programováním GUI přímo v Java kódu.                                                                                    
+</ul>
+
+<div class="nadpis3">Struktura FXML souboru</div>
+<ul>
+    <li><span class="tucne">Elementy</span> (např. <tt>&lt;VBox&gt;</tt>) odpovídají komponentám JavaFX (layouty, tlačítka, textová pole, zaškrtávací políčka apod.).
+    <li><span class="tucne">Atributy</span> určují vlastnosti komponent, např. text tlačítka nebo akce při kliknutí.
+    <li>Atribut <tt>fx:controller</tt> odkazuje na třídu kontroleru, kde jsou obslužné metody událostí.
+    <li>Ukázka FXML souboru:
+
+<pre>
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+
+&lt;?import javafx.geometry.*?&gt;
+&lt;?import javafx.scene.control.*?&gt;
+&lt;?import javafx.scene.layout.*?&gt;
+&lt;?import javafx.scene.text.*?&gt;
+
+&lt;VBox alignment="center" prefHeight="600.0" prefWidth="800.0" spacing="20.0" stylesheets="@styles.css"
+      xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pjj.myjavafx.HelloController"&gt;
+    &lt;padding&gt;
+        &lt;Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/&gt;
+    &lt;/padding&gt;
+
+    &lt;Label fx:id="welcomeText" onDragDetected="#onDragDetected" textFill="#e81919"&gt;
+        &lt;font&gt;
+            &lt;Font name="Arial" size="24.0"/&gt;
+        &lt;/font&gt;
+    &lt;/Label&gt;
+    &lt;Button fx:id="tlacitko" onAction="#onHelloButtonClick" onDragDetected="#onDragDetected"
+            onMouseEntered="#onMouseEnteredButton" onMouseExited="#onMouseExitedButton" text="Hello!"/&gt;
+    &lt;TextField fx:id="tf" onDragDropped="#onDragDropped" onDragEntered="#onDragEntered" onDragExited="#onDragExited"
+               onDragOver="#onDragOver"/&gt;
+&lt;/VBox&gt;
+</pre>
+
+<li>FXML soubor je do scény načten pomocí objektu <tt>FXMLLoader</tt>:
+</ul>
+
+<pre>
+package pjj.myjavafx;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+public class HelloApplication extends Application {
+    @Override
+    public void start(Stage stage) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("Hello!");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch();
+    }
+}
+</pre>
+
+<hr>
+<div class="nadpis2b" id="kontroler">Kontroler</div>
+<ul>
+    <li>Třída v Javě, která obsahuje aplikační logiku.
+    <li>Odpovídá za zpracování uživatelských vstupů.
+</ul>
+
+<div class="nadpis3">Propojení komponent s kontrolerem</div>
+<ul>
+    <li>Komponenty definované ve FXML (tlačítka, labely, textová pole atd.) jsou s kontrolerem propojeny přes atribut <tt>fx:id</tt>.   
+    <li>Název proměnné v kontroleru je shodný s <tt>fx:id</tt> prvku ve FXML.
+    <li>Tyto proměnné a také metody, na které se odkazuje FXML, jsou v kontroleru uvozeny anotací <tt>@FXML</tt>.  
+    <li>Ukázka kontroleru:
+</ul>
+
+<pre>
+package pjj.myjavafx;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.input.*;
+
+public class HelloController {
+    @FXML
+    private Label welcomeText;
+
+    @FXML
+    private Button tlacitko;
+
+    @FXML
+    private TextField tf;
+
+    @FXML
+    protected void onHelloButtonClick() {
+        welcomeText.setText("Welcome to JavaFX Application!");
+    }
+
+    @FXML
+    protected void onMouseEnteredButton(MouseEvent event) {
+        double velikost = tlacitko.getFont().getSize() * 2;
+        tlacitko.setStyle("-fx-font-size: " + velikost + "px");
+    }
+
+    @FXML
+    protected void onMouseExitedButton(MouseEvent event) {
+        double velikost = tlacitko.getFont().getSize() / 2;
+        tlacitko.setStyle("-fx-font-size: " + velikost + "px");
+    }
+
+    @FXML
+    protected void onDragDetected(MouseEvent event) {
+        Labeled b = (Labeled) event.getSource();
+        Dragboard db = b.startDragAndDrop(TransferMode.ANY);
+
+        /* Put a string on a dragboard */
+        ClipboardContent content = new ClipboardContent();
+        content.putString(b.getText());
+        db.setContent(content);
+        event.consume();
+    }
+
+    @FXML
+    protected void onDragOver(DragEvent event) {
+        if (event.getGestureSource() != tf &&
+                event.getDragboard().hasString()) {
+            event.acceptTransferModes(TransferMode.ANY);
+        }
+        event.consume();
+    }
+
+    @FXML
+    protected void onDragDropped(DragEvent event) {
+        Dragboard db = event.getDragboard();
+        boolean success = false;
+        if (db.hasString()) {
+            tf.setText(db.getString());
+            success = true;
+        }
+        event.setDropCompleted(success);
+        event.consume();
+    }
+
+    @FXML
+    protected void onDragEntered(DragEvent event) {
+        tf.getStyleClass().clear();
+        tf.getStyleClass().add("zvyrazneni");
+        event.consume();
+    }
+
+    @FXML
+    protected void onDragExited(DragEvent event) {
+        tf.getStyleClass().clear();
+        tf.getStyleClass().add("znevyrazneni");
+        event.consume();
+    }
+}
+</pre>
+
+<div class="nadpis3">Metoda <tt>initialize</tt></div>
+<ul>
+    <li>Slouží v kontrolleru k provedení inicializačních akcí po vytvoření GUI.
+    <li>Nepovinná.
+    <li>Ukázka:
+</ul>
+
+<pre>
+@FXML
+private void initialize() {
+    slider.valueProperty().bindBidirectional(value);
+    textField.textProperty().bindBidirectional(value, new javafx.util.converter.NumberStringConverter());
+}
+</pre>
+
+<hr>
+<div class="nadpis2b" id="SceneBuilder">SceneBuilder</div>
+<ul>
+    <li>Vizuální editor pro návrh FXML souborů.
+    <li>Umožňuje drag-and-drop způsob přípravy uživatelského rozhraní aplikace.
+    <li>Návrh GUI bez nutnosti psát XML ručně.
+    <li>Integrace do IntelliJ IDEA, snadné přepínání mezi editací FXML a vizuálním editorem.
+    <li>Oracle ukončil vlastní vývoj Scene Builderu a převzala ho společnost Gluon. Scene Builder je tedy třeba stáhnout z
+        <a href="https://gluonhq.com/products/scene-builder/" target="_blank">https://gluonhq.com/products/scene-builder/</a>
+        a nainstalovat samostatně. 
+</ul>
+
+<img src="img/FXML_kod.png" width="60%" height="60%">
+<img src="img/FXML_SceneBuilder.png" width="80%" height="72%">
+
+<hr>
+<div class="nadpis2b" id="DragAndDrop">Drag and Drop</div>
+<ul>
+    <li><i>Drag-and-drop</i> umožňuje přetahování prvků GUI pomocí myši.
+    <li>Operace drag-and-drop je přenos dat mezi dvěma objekty: zdrojem gesta a cílem gesta.
+    <li>Zdroj gest a cíl gest mohou patřit k jedné aplikaci JavaFX nebo dvěma různým aplikacím JavaFX. Kromě toho lze přetahování implementovat mezi aplikací JavaFX 
+        a aplikací třetí strany, jako je Průzkumník Windows nebo Plocha.
+    <li>Gesto přetažení probíhá následovně: Uživatel klikne tlačítkem myši na zdroj gesta, přetáhne myš a uvolní tlačítko myši na cíli gesta. Při přetahování dat uživatel
+        získává vizuální zpětnou vazbu, která označuje místa, která data nepřijímají, a když je nad cílem, který data přijímá, dává nápovědu, kam data umístit.
+    <li>Data jsou přenášena pomocí dragboardu (objekt třídy <tt>Dragboard</tt>), který má stejné rozhraní jako systémová schránka, ale používá se pouze pro přenos dat drag-and-drop.
+    <li>Pomocí Dragboardu lze přenášet různé typy dat, jako je text, obrázky, adresy URL, soubory, bajty a řetězce. 
+    <li>Základní třída používaná k implementaci gesta přetažení je třída <tt>javafx.scene.input.DragEvent</tt>.
+</ul>
+
+<div class="nadpis3">Režimy přenosu</div>
+<ul>
+    <li>Režimy přenosu definují typ přenosu, ke kterému dochází mezi zdrojem gesta a cílem gesta. Můžeme použít režimy COPY, MOVE a LINK.
+    <li>Zdroj gest hlásí (metodou <tt>startDragAndDrop</tt>) podporované režimy přenosu. Cíl gesta přijímá (metodou <tt>acceptTransferModes</tt>) jeden nebo 
+        více režimů přenosu. Režim přenosu v daném gestu přetažení je vybrán systémem z režimů podporovaných zdrojem a akceptovaných cílem podle modifikátorů 
+        klávesnice stisknutých uživatelem.
+    <li>Režim <tt>TransferMode.COPY</tt> určuje, že data budou zkopírována z výchozí komponenty (zdroje) do cílové komponenty. V tomto režimu původní data ve zdrojové 
+        komponentě zůstávají nezměněná.
+    <li>Režim <tt>TransferMode.MOVE</tt> určuje, že data budou přesunuta ze zdrojové komponenty (source) do cílové komponenty (target). V tomto režimu jsou data odstraněna
+        ze zdroje poté, co byla úspěšně přenesena do cíle.
+    <li>Režim <tt>TransferMode.LINK</tt> určuje, že se nevytváří přímá kopie ani přesun dat, ale místo toho se vytvoří odkaz mezi zdrojovou a cílovou komponentou. Tento 
+        režim slouží k vytvoření asociace nebo vztahu mezi daty obou komponent. Režim LINK je méně častý než COPY nebo MOVE.
+</ul>
+
+<img src="img/TransferModes.png">
+
+<div class="nadpis3">Implementace gesta drag-and-drop</div>
+<ul>
+    <li>V následující ukázce jsou zdroj gesta a cíl gesta dva textové uzly – objekty typu <tt>javafx.scene.text.Text</tt>.
+    <li>Gesto přetažení lze spustit pouze voláním metody <tt>startDragAndDrop</tt> uvnitř obslužné rutiny události DRAG_DETECTED na zdroji gest. Zde jsou definovány 
+        režimy přenosu podporované zdrojem gest.
+    <li>Data, která mají být přenesena, jsou umístěna na dragboard.
+    <li><tt>TransferMode.ANY</tt> je pole obsahující všechny tři režimy přenosu. Tím říkáme, že zdroj podporuje všechny tyto režimy.
+    <li><span class="tucne">Poznámka:</span> ukázky kódu v této kapitole jsou z aplikace, která nepoužívá FXML.
+</ul>
+
+<pre>
+final Text source = new Text(50, 100, "DRAG ME");
+final Text target = new Text(300, 100, "DROP HERE");
+
+source.setOnDragDetected(new EventHandler&lt;MouseEvent&gt;() {
+    public void handle(MouseEvent event) {
+        /* drag was detected, start a drag-and-drop gesture*/
+        /* allow any transfer mode */
+        Dragboard db = source.startDragAndDrop(TransferMode.ANY);
+        
+        /* Put a string on a dragboard */
+        ClipboardContent content = new ClipboardContent();
+        content.putString(source.getText());
+        db.setContent(content);
+        
+        event.consume();
+    }
+});
+</pre>
+
+
+<div class="nadpis3">Zpracování události DRAG_OVER na cíli</div>
+<ul>
+    <li>Po spuštění gesta přetažení je potenciálním cílem pro vypuštění dat jakýkoli uzel nebo scéna, přes kterou přetáhneme myš. To, který objekt přijímá data, určíme 
+        implementací obslužné rutiny události DRAG_OVER.
+    <li>Pro úspěšnou operaci přetažení musíme implementovat obslužnou rutinu události DRAG_OVER, která u události zavolá metodu <tt>acceptTransferModes(TransferMode...)</tt>
+        a předá režimy přenosu, které cíl zamýšlí přijmout. Pokud zdroj gesta nepodporuje žádný z režimů přenosu cíle, potenciální cíl neodpovídá danému gestu přetažení.
+    <li><tt>TransferMode.COPY_OR_MOVE</tt> je pole obsahující všechny dva přenosu: COPY a MOVE (viz kód níže).
+</ul>
+
+<pre>
+target.setOnDragOver(new EventHandler&lt;DragEvent&gt;() {
+    public void handle(DragEvent event) {
+        /* data is dragged over the target */
+        /* accept it only if it is not dragged from the same node 
+         * and if it has a string data */
+        if (event.getGestureSource() != target &&
+                event.getDragboard().hasString()) {
+            /* allow for both copying and moving, whatever user chooses */
+            event.acceptTransferModes(TransferMode.COPY_OR_MOVE);
+        }
+        
+        event.consume();
+    }
+});
+</pre>
+
+<div class="nadpis3">Poskytování vizuální zpětné vazby cílem přetažení</div>
+<ul>
+    <li>Během přetažení, když ukazatel myši najede na cíl, cíl obvykle změní svůj vzhled, aby poskytl uživateli nápovědu, kam lze data upustit.
+    <li>Když přetahovaný prvek vstoupí do hranic potenciálního cíle gesta, cíl obdrží událost DRAG_ENTERED.
+    <li>V následující ukázce si všimněte důležitosti ověření obsahu dragboardu. Cíl změní svůj vzhled pouze v případě, že dragboard obsahuje data ve správném formátu,
+        což je v tomto případě řetězec.
+</ul>
+
+<pre>
+target.setOnDragEntered(new EventHandler&lt;DragEvent&gt;() {
+    public void handle(DragEvent event) {
+    /* the drag-and-drop gesture entered the target */
+    /* show to the user that it is an actual gesture target */
+         if (event.getGestureSource() != target &&
+                 event.getDragboard().hasString()) {
+             target.setFill(Color.GREEN);
+         }
+                
+         event.consume();
+    }
+});
+</pre>
+
+<ul>
+    <li>Když myší opustíme hranice potenciálního cíle, cíl obdrží událost DRAG_EXITED.
+    <li>Pomocí obslužných rutin událostí DRAG_ENTERED a DRAG_EXITED můžeme tedy změnit vzhled cíle a poskytnout uživateli vizuální zpětnou vazbu.
+</ul>
+
+<pre>
+target.setOnDragExited(new EventHandler&lt;DragEvent&gt;() {
+    public void handle(DragEvent event) {
+        /* mouse moved away, remove the graphical cues */
+        target.setFill(Color.BLACK);
+
+        event.consume();
+    }
+});
+</pre>
+
+<div class="nadpis3">Zpracování události DRAG_DROPPED na cíli</div>
+<ul>
+    <li>Když uvolníme tlačítko myši na cíli přetažení, který akceptoval předchozí událost DRAG_OVER s režimem přenosu podporovaným zdrojem přetažení, pak se do cíle přetažení
+        odešle událost DRAG_DROPPED.
+    <li>V obslužné rutině události DRAG_DROPPED musíme dokončit gesto přetažení voláním metody setDropCompleted(Boolean) u události. V opačném případě 
+        je gesto považováno za neúspěšné.
+</ul>
+
+<pre>
+target.setOnDragDropped(new EventHandler&lt;DragEvent&gt;() {
+    public void handle(DragEvent event) {
+        /* data dropped */
+        /* if there is a string data on dragboard, read it and use it */
+        Dragboard db = event.getDragboard();
+        boolean success = false;
+        if (db.hasString()) {
+           target.setText(db.getString());
+           success = true;
+        }
+        /* let the source know whether the string was successfully 
+         * transferred and used */
+        event.setDropCompleted(success);
+        
+        event.consume();
+     }
+});
+</pre>
+
+<div class="nadpis3">Zpracování události DRAG_DONE na zdroji</div>
+<ul>
+    <li>Po dokončení přetažení se událost DRAG_DONE odešle do zdroje přetažení, aby zdroj informovala o tom, jak gesto skončilo.
+    <li>V obslužné rutině události DRAG_DONE získáme režim přenosu voláním metody <tt>getTransferMode</tt> u události. Pokud je režim přenosu NULL, znamená to, že 
+        přenos dat neproběhl. Pokud je režim MOVE, vymažeme data na zdroji gest.
+</ul>
+
+<pre>
+source.setOnDragDone(new EventHandler&lt;DragEvent&gt;() {
+    public void handle(DragEvent event) {
+        /* the drag and drop gesture ended */
+        /* if the data was successfully moved, clear it */
+        if (event.getTransferMode() == TransferMode.MOVE) {
+            source.setText("");
+        }
+        event.consume();
+    }
+});
+</pre>
+
+<hr>
+
+<div class="nadpis2b" id="vizualniprvky">Vizuální prvky knihovny JavaFX</div>
+<ul>
+    <li><span class="tucne">Formulářové komponenty:</span> Button, CheckBox, ChoiceBox, ComboBox, Label, RadioButton, ScrollBar, Spinner, TextArea, ...                            
+    <li><span class="tucne">Tabulka (TableView)</span>
+    <ul>
+        <li>Umožňuje zobrazit tabulková data. Každý sloupec může být svázán s daty pomocí vlastností.
+        <li>Příklad použití: Seznamy položek, tabulky databázových dat.
+    </ul>
+    <li><span class="tucne">ImageView</span>
+    <ul>
+        <li>Umožňuje zobrazovat obrázky (ve formátech jako PNG, JPG apod.) v uživatelském rozhraní aplikace.
+        <li>Příklad použití: Náhled obrázků, ikony v tlačítkách, pozadí nebo grafické prvky aplikace.
+    </ul>
+    <li><span class="tucne">Stromová struktura (TreeView)</span>
+    <ul>
+        <li>Umožňuje zobrazit hierarchická data ve formě stromu.
+        <li>Příklad použití: Navigace v adresářové struktuře.
+    </ul>
+    <li><span class="tucne">Seznam (ListView)</span>
+    <ul>
+        <li>Umožňuje zobrazit seznam položek s možností výběru.
+        <li>Příklad použití: Zobrazení možností, výběr položek.
+    </ul>
+    <li><span class="tucne">WebView</span>
+    <ul>
+        <li>Komponenta pro zobrazení webového obsahu (HTML, CSS, JavaScript).
+        <li>Příklad použití: Zobrazení online dokumentace nebo náhled webu.
+    </ul>
+    <li><span class="tucne">ProgressBar a ProgressIndicator</span>
+    <ul>
+        <li>Slouží k zobrazení průběhu úlohy. Mohou být použity pro určení konkrétního stavu nebo jako neurčitý indikátor.
+        <li>Příklad použití: Stahování dat, zpracování operací.
+    </ul>
+    <li><span class="tucne">Slider</span>
+    <ul>
+        <li>Komponenta pro výběr číselné hodnoty pomocí posuvníku.
+        <li>Příklad použití: Nastavení hlasitosti, změna parametrů.
+    </ul>
+    <li><span class="tucne">ColorPicker</span>
+    <ul>
+        <li>Umožňuje uživatelům vybrat barvu z palety.
+        <li>Příklad použití: Nastavení barevného schématu, výběr barev při grafické úpravě.
+    </ul>
+    <li><span class="tucne">MenuBar a ToolBar</span>
+    <ul>
+        <li>MenuBar: Nabízí navigační menu.
+        <li>ToolBar: Obsahuje tlačítka nebo další ovládací prvky pro rychlý přístup k funkcím.
+        <li>Příklad použití: Hlavní menu aplikace, nástroje pro úpravy.
+    </ul>
+    <li><span class="tucne">TabPane</span>
+    <ul>
+        <li>Umožňuje rozdělit obsah do více záložek.
+        <li>Příklad použití: Organizace informací, například v nastavení.
+    </ul>
+    <li><span class="tucne">Accordion a TitledPane</span>
+    <ul>
+        <li>Accordion: Umožňuje zobrazit rozbalovací panely (jeden nebo více).
+        <li>TitledPane: Panel s titulkem, který lze rozbalit a sbalit.
+        <li>Příklad použití: Formuláře, uspořádání velkého množství informací.
+    </ul>
+    <li><span class="tucne">Canvas</span>
+    <ul>
+        <li>Plátno pro kreslení vlastních grafických prvků (2D kreslení).
+        <li>Příklad použití: Grafika na míru, hry.
+    </ul>
+    <li><span class="tucne">MediaView</span>
+    <ul>
+        <li>Komponenta pro přehrávání multimediálního obsahu (video, zvuk).
+        <li>Příklad použití: Přehrávač médií v aplikaci.
+    </ul>
+    <li><span class="tucne">Chart komponenty</span>
+    <ul>
+        <li>Grafy jako BarChart, LineChart, PieChart apod.
+        <li>Příklad použití: Vizualizace dat.    
+    </ul>
+</ul>
+
+
+<hr>
+
+<div class="nadpis2b" id="animace">Animace</div>
+<ul>
+    <li>Základní třídou pro animace je v JavaFX třída <tt>javafx.animation.Animation</tt>.
+    <li>Třída <tt>Animation</tt> poskytuje obecné funkce pro vytváření a řízení animací.
+    <li>Je vhodná pro složitější a přizpůsobitelné animace.
+    <li>Třída <tt>javafx.animation.Transition</tt> je podtřídou třídy <tt>Animation</tt>.
+    <li>Poskytuje předdefinované animace pro konkrétní vlastnosti vizuálních prvků (např. posun, otočení, zvětšení, změna průhlednosti).
+    <li>Oproti <tt>Animation</tt> se snadněji implementuje (jednodušší a kratší kód).
+    <li>Třída <tt>Transition</tt> má následující podtřídy:
+    <ul>
+        <li><tt>TranslateTransition:</tt> plynulý posun objektu.
+        <li><tt>RotateTransition:</tt> plynulé otáčení objektu.
+        <li><tt>ScaleTransition:</tt> plynulá změna měřítka objektu.
+        <li><tt>FadeTransition:</tt> plynulá změna průhlednosti objektu.
+        <li><tt>SequentialTransition:</tt> zadané dílčí animace spustí po sobě v určeném pořadí.
+        <li><tt>ParallelTransition:</tt> zadané dílčí animace spustí současně.
+    </ul>
+    <li>Další informace:
+    <ul>
+        <li><a href="https://docs.oracle.com/javase/8/javafx/visual-effects-tutorial/basics.htm" target="_blank">JavaFX: Transformations, Animations, and Visual Effects</a>
+        <li><a href="https://dev.java/learn/javafx-animations/" target="_blank">Introduction to JavaFX animations</a>
+        <li><a href="https://www.tutorialspoint.com/javafx/javafx_animations.htm" target="_blank">JavaFX - Animations</a>
+    </ul>
+</ul>                         
+
+<hr>
+<div class="nadpis2b" id="var">var</div>
+<ul>
+    <li><tt>var</tt> je klíčové slovo, které umožňuje kompilátoru automaticky odvodit datový typ lokální proměnné z hodnoty, která je do ní přiřazena. Bylo zavedeno v Javě 10 (2018).
+    <li>Místo explicitního uvedení datového typu:
+    <pre>
+    String jmeno = "Petr";
+    int vek = 25;
+    ArrayList&lt;String&gt; seznam = new ArrayList&lt;&gt;();
+    </pre>
+    můžeme napsat:
+    <pre>
+    var jmeno = "Petr";
+    var vek = 25;
+    var seznam = new ArrayList&lt;String&gt;();
+    </pre>
+    <li>Kompilátor určí typ proměnné z přiřazené hodnoty.
+    <li>Kdy lze <tt>var</tt> použít:
+    <ul>
+        <li>uvnitř metod,
+        <li>uvnitř konstruktorů,
+        <li>uvnitř bloků { },
+        <li>jako řídicí proměnnou v rozšířeném cyklu for,
+        <li>jako indexovou proměnnou v klasickém cyklu for.
+    </ul>
+    <li>Kdy <tt>var</tt> NELZE použít:
+    <ul>
+        <li>jako atribut třídy:
+        <pre>
+class Student {
+    var jmeno = "Petr"; // chyba
+}
+        </pre>
+        <li>jako parametr metody:
+        <pre>
+public void nastavVek(var vek) { // chyba
+}
+        </pre>
+        <li>jako návratový typ metody:
+        <pre>
+public var vratVek() { // chyba
+    return 25;
+}
+        </pre>
+        <li>bez inicializace:
+        <pre>
+var vek; // chyba
+        </pre>
+    </ul>
+</ul>
+
+<hr>
+<div class="nadpis2b" id="records">Records</div>
+<ul>
+    <li><b>Records</b> jsou speciálním druhem tříd, který byl do Javy přidán ve verzi 16 (2021). Jsou určeny především pro reprezentaci jednoduchých datových objektů, jejichž hlavním účelem je uchovávat data.
+    <li>Hlavní výhodou records je, že umožňují výrazně zjednodušit zápis tříd, které obsahují především data.
+    <li>Typicky jde například o:
+    <ul>
+        <li>záznam o studentovi,
+        <li>údaje o knize,
+        <li>souřadnice bodu,
+        <li>výsledek nějakého výpočtu,
+        <li>informace o objednávce.
+    </ul>
+    <li>Ukázka – klasická třída reprezentující knihu, kde potřebujeme uchovávat pouhé 3 údaje: název, autora a rok vydání. Přesto je třída takto dlouhá:
+    <pre>
+public class Book {
+
+    private final String title;
+    private final String author;
+    private final int year;
+
+    public Book(String title, String author, int year) {
+        this.title = title;
+        this.author = author;
+        this.year = year;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public int getYear() {
+        return year;
+    }
+
+    @Override
+    public String toString() {
+        return "Book[title=" + title
+                + ", author=" + author
+                + ", year=" + year + "]";
+    }
+}
+    </pre>
+    <li>Pomocí records můžeme stejnou třídu zapsat takto:
+    <pre>
+public record Book(String title, String author, int year) {}
+    </pre>
+    
+    <li>Kompilátor automaticky vytvoří:
+    <ul>
+        <li>privátní atributy <tt>title</tt>, <tt>author</tt> a <tt>year</tt>,
+        <li>konstruktor se třemi parametry,
+        <li>přístupové metody <tt>title()</tt>, <tt>author()</tt> a <tt>year()</tt> (fungují jako gettery, i když nemají v názvu slovo <tt>get</tt>),
+        <li>metodu <tt>toString()</tt>,
+        <li>metodu <tt>equals()</tt>,
+        <li>metodu <tt>hashCode()</tt>.
+    </ul>
+    <li>To je hlavní smysl records – odstranit opakující se kód při vytváření jednoduchých datových tříd.
+    <li>Jednou z důležitých vlastností records je, že jejich atributy jsou automaticky <tt>private final</tt>. To znamená, že po vytvoření objektu už nelze změnit hodnoty jeho atributů.
+        Pokud je však atribut (proměnná) třeba typu <tt>List</tt>, lze měnit obsah tohoto seznamu. Do proměnné však nelze přiřadit referenci na jiný seznam.
+    <li>V případě potřeby lze do složených závorek přidat další metody. 
+</ul>
+
+
+<hr>
+<div class="nadpis2b" id="switchexpressions">Switch expressions</div>
+<ul>
+    <li><b>Switch expressions</b> jsou rozšířením klasického příkazu switch, které umožňuje použít switch jako výraz, tedy konstrukci, jejímž výsledkem je konkrétní hodnota.
+        Hlavní výhodou je jednodušší zápis, menší riziko chyb a možnost přímo přiřadit výsledek switch do proměnné. V Javě od verze 14 (2020).
+    
+    <li>Představme si, že chceme podle čísla dne v týdnu určit jeho název. Klasický switch – příkaz:
+    <pre>
+int den = 3;
+String nazev;
+
+switch (den) {
+    case 1:
+        nazev = "Pondělí";
+        break;
+    case 2:
+        nazev = "Úterý";
+        break;
+    case 3:
+        nazev = "Středa";
+        break;
+    case 4:
+        nazev = "Čtvrtek";
+        break;
+    case 5:
+        nazev = "Pátek";
+        break;
+    default:
+        nazev = "Víkend";
+}
+
+System.out.println(nazev);
+    </pre>
+    
+    <li>Výraz switch expression – novější zápis je výrazně jednodušší:
+    <pre>
+int den = 3;
+
+String nazev = switch (den) {
+    case 1 -> "Pondělí";
+    case 2 -> "Úterý";
+    case 3 -> "Středa";
+    case 4 -> "Čtvrtek";
+    case 5 -> "Pátek";
+    default -> "Víkend";
+};
+
+System.out.println(nazev);
+    </pre>
+    <li>Co je zde nové?
+    <ol>
+        <li><b>Operátor <tt>-></tt></b>
+            <br>Místo dvojtečky (<tt>:</tt>) používáme šipku (<tt>-></tt>).
+
+        <li><b>Není potřeba <tt>break</tt></b>
+            <br>Jednotlivé větve se automaticky ukončují. Nemůže tedy dojít k nechtěnému pokračování do další větve (tzv. fall-through).
+
+        <li><b>Switch vrací hodnotu</b>
+            <br>Celý výraz switch vrací hodnotu, kterou můžeme přímo přiřadit do proměnné.
+    </ol>
+
+    <li>Jedna větev může obsahovat více příkazů. Pokud potřebujeme v některé větvi provést více příkazů, použijeme blok { } a příkaz <tt>yield</tt>.
+    <pre>
+int den = 3;
+
+String nazev = switch (den) {
+    case 1 -> "Pondělí";
+    case 2 -> "Úterý";
+    case 3 -> {
+        System.out.println("Byla vybrána středa.");
+        yield "Středa";
+    }
+    case 4 -> "Čtvrtek";
+    case 5 -> "Pátek";
+    default -> "Víkend";
+};
+    </pre>
+    <br>
+    Klíčové slovo <tt>yield</tt> předá výslednou hodnotu z dané větve výrazu <tt>switch</tt>. Je to tedy něco jako <tt>return</tt>, ale pouze pro předání hodnoty z větve 
+    výrazu <tt>switch</tt>.
+    
+    <li>Další výhodou je možnost uvést více hodnot v jedné větvi oddělených čárkou.
+    <pre>
+int den = 6;
+
+String typDne = switch (den) {
+    case 1, 2, 3, 4, 5 -> "Pracovní den";
+    case 6, 7 -> "Víkend";
+    default -> "Neplatný den";
+};
+    </pre>
+</ul>
+
+<hr>
+<div class="nadpis2b" id="patternmatching">Pattern matching</div>
+<ul>
+    <li><b>Pattern matching (porovnávání se vzorem)</b> je jazyková konstrukce Javy, která umožňuje nejen zjistit, zda hodnota odpovídá určitému typu nebo vzoru, ale zároveň z ní automaticky získat potřebná data.
+    <li>Hlavním přínosem je zjednodušení podmíněného zpracování objektů, zejména při použití <tt>instanceof</tt> a <tt>switch</tt>.
+    <li>V Javě 21 jsou důležité především dvě podoby:
+    <ol>
+        <li>Pattern matching for <tt>instanceof</tt> – od Java 16.
+        <li>Pattern matching for <tt>switch</tt> – od Java 21.
+    </ol>
+</ul>
+
+<div class="nadpis3">Pattern matching for <tt>instanceof</tt></div>
+<ul>
+    <li>Představme si, že máme proměnnou typu <tt>Object</tt>, ale potřebujeme zjistit, zda obsahuje řetězec (<tt>String</tt>). Klasický zápis:
+        <pre>
+Object objekt = "Ahoj světe";
+
+if (objekt instanceof String) {
+    String text = (String) objekt;
+
+    System.out.println(text.toUpperCase());
+}        
+        </pre>
+        Musíme provést dvě operace:
+        <ul>
+            <li>Pomocí <tt>instanceof</tt> ověřit, zda je objekt typu <tt>String</tt>.
+            <li>Pomocí přetypování (casting) získat proměnnou typu <tt>String</tt>.
+        </ul>
+    <li>Nový zápis s pattern matching:
+        <pre>
+Object objekt = "Ahoj světe";
+
+if (objekt instanceof String text) {
+    System.out.println(text.toUpperCase());
+}
+        </pre>
+    Tímto zápisem současně:
+    <ul>
+        <li>ověříme, zda je objekt typu <tt>String</tt>,
+        <li>vytvoříme proměnnou <tt>text</tt> typu <tt>String</tt>,
+        <li>zpřístupníme ji uvnitř bloku <tt>if</tt>.
+    </ul>
+</ul>
+
+<div class="nadpis3">Pattern matching for <tt>switch</tt></div>
+<ul>
+    <li>Představme si, že máme metodu, která dostane objekt neznámého typu a potřebuje zjistit, o jaký typ se jedná. Klasické řešení:
+        <pre>
+public static String popis(Object objekt) {
+
+    switch (objekt.getClass().getSimpleName()) {
+        case "String":
+            return "Textový řetězec";
+        case "Integer":
+            return "Celé číslo";
+        case "Double":
+            return "Desetinné číslo";
+        default:
+            return "Neznámý typ";
+    }
+}
+        </pre>
+        Toto řešení má nevýhodu: pracuje s názvy tříd jako s textovými řetězci. Neověřuje přímo typ objektu.
+        
+    <li>Řešení pomocí pattern matching:
+        <pre>
+public static String popis(Object objekt) {
+
+    return switch (objekt) {
+        case String text -> "Textový řetězec: " + text;
+        case Integer cislo -> "Celé číslo: " + cislo;
+        case Double cislo -> "Desetinné číslo: " + cislo;
+        default -> "Neznámý typ";
+    };
+}
+        </pre>
+    <li>Zde se děje několik věcí:
+    <ul>
+        <li><tt>switch</tt> postupně zkouší jednotlivé vzory.
+        <li>Například <tt>case String text</tt> ověřuje, zda je objekt typu <tt>String</tt>.
+        <li>Pokud ano, vytvoří proměnnou text typu <tt>String</tt>.
+        <li>S touto proměnnou můžeme okamžitě pracovat.
+    </ul>
+    
+    <li>Pattern matching může kontrolovat i hodnoty. Příklad:
+        <pre>
+public static String popis(Object objekt) {
+
+    return switch (objekt) {
+        case String text when text.isEmpty() ->
+            "Prázdný řetězec";
+
+        case String text ->
+            "Text: " + text;
+
+        case Integer cislo when cislo > 0 ->
+            "Kladné číslo";
+
+        case Integer cislo ->
+            "Nula nebo záporné číslo";
+
+        default -> "Jiný typ";
+    };
+}
+        </pre>
+    <li>Novinkou je klíčové slovo <tt>when</tt>, které umožňuje přidat k typu další podmínku. Například <tt>case Integer cislo when cislo > 0</tt> znamená: 
+        Pokud je objekt typu <tt>Integer</tt> a současně obsahuje kladné číslo, proveď tuto větev.
+</ul>
+
+<hr>
+
+<div class="nadpis2b" id="textblocks">Text blocks</div>
+<ul>
+    <li>Text blocks jsou speciálním způsobem zápisu řetězců v Javě, který umožňuje pohodlně vytvářet víceřádkové texty bez nutnosti používat znak <tt>\n</tt> 
+        a složitě escapovat uvozovky.
+    <li>V Javě od verze 15 (2020).
+    <li>Hodí se zejména při práci s SQL příkazy, JSON dokumenty, XML dokumenty, HTML kódem a delšími textovými zprávami.
+    <li>Představme si, že chceme vytvořit řetězec obsahující jednoduchý HTML dokument. Bez text blocks bychom museli napsat například:
+    <pre>
+String html = "&lt;html&gt;\n" +
+              "    &lt;body&gt;\n" +
+              "        &lt;h1&gt;Ahoj světe!&lt;/h1&gt;\n" +
+              "    &lt;/body&gt;\n" +
+              "&lt;/html&gt;";
+    </pre>
+    <li>Stejný text můžeme pomocí text block zapsat mnohem jednodušeji:
+    <pre>
+String html = """
+        &lt;html&gt;
+            &lt;body&gt;
+                &lt;h1&gt;Ahoj světe!&lt;/h1&gt;
+            &lt;/body&gt;
+        &lt;/html&gt;
+        """;
+    </pre>
+    <li>Novinkou jsou tři dvojité uvozovky <tt>"""</tt>, které označují začátek a konec text block.
+    <li>Výhody:
+    <ul>
+        <li>můžeme psát text na více řádcích,
+        <li>nemusíme používat <tt>\n</tt>,
+        <li>nemusíme spojovat řádky pomocí <tt>+</tt>,
+        <li>můžeme přirozeně používat jednoduché i dvojité uvozovky.
+    </ul>
+    
+</ul>
+
+<hr>
+
+<div id="theEnd">The End</div>
+</BODY>
+</HTML>
+
+
+
+
+
+
+
+
+
+
+
+

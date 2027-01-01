@@ -1,0 +1,997 @@
+<!doctype HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN"> 
+<HTML>
+<HEAD>
+  <META HTTP-EQUIV="Content-type" CONTENT="text/html; charset=windows-1250">
+  <TITLE>PJJ - přednáška 5</TITLE>
+  <link rel="stylesheet" type="text/css" href="styly.css">
+  <link rel="stylesheet" type="text/css" href="print.css" media="print">
+</HEAD>
+
+<BODY>
+<div class="nadpis1">Programovací jazyk Java</div>
+<div class="nadpis2">5. přednáška</div>
+
+<HR>
+
+<div class="nadpis2b">Obsah</div>
+<ul>
+    <li><a href="#promennyPocet">Proměnný počet argumentů metod</a>
+    <li><a href="#viceMetod">Volání více metod jedním příkazem</a>
+    <li><a href="#importTridy">Statický import třídy</a>
+    <li><a href="#IOoperace">I/O operace</a>
+	<li><a href="#soubory">Práce se soubory a adresáři</a></li>
+    <li><a href="#junit">Testovací rámec JUnit, testy řízený vývoj (Test-Driven Development) v&nbsp;Javě</a>
+    <li><a href="#javadoc">Tvorba programátorské dokumentace</a></li>
+</ul>
+
+
+
+<hr><hr>
+<div class="nadpis2b" id="promennyPocet">Proměnný počet argumentů metod</div>
+<ul>
+<li>Pokud potřebujeme metodu, kterou budeme chtít volat s&nbsp;různým počtem parametrů stejného typu, nemusíme volit několikanásobné přetížení. Za jménem typu formálního parametru 
+	uvedeme tři tečky (...).
+<li>Musí to být <strong>poslední</strong> formální parametr v&nbsp;hlavičce metody. Z&nbsp;toho také vyplývá, že takový parametr může být nejvýš jeden.
+<li>Uvnitř metody vystupuje takový formální parametr jako pole.
+<li>Skutečným agrumentem při volání metody může být řada argumentů nebo pole.
+<li>Pro tuto techniku se používá název <em>Varargs</em>.
+<li>Příklad:
+<pre>
+public class Osoba {
+
+   private int vyska;
+
+   public Osoba(int vyska) {
+      this.vyska = vyska;
+   }
+  
+   static double getPrumernouVysku(Osoba... osoby) {
+      long soucet = 0;
+      for (Osoba o: osoby) {
+         soucet += o.getVyska();
+      }
+      return (double)soucet / osoby.length;
+   }
+
+   public int getVyska() {
+      return vyska;
+   }
+    
+   public static void main(String[] args) {
+      Osoba[] poleOsob = new Osoba[3];
+      poleOsob[0] = new Osoba(167);
+      poleOsob[1] = new Osoba(175);
+      poleOsob[2] = new Osoba(184);
+        
+      System.out.println(Osoba.getPrumernouVysku(poleOsob));
+      System.out.println(Osoba.getPrumernouVysku(new Osoba(173), new Osoba(181)));
+   }
+}
+
+</pre>
+</ul>
+
+
+<hr>
+<div class="nadpis2b" id="viceMetod">Volání více metod jedním příkazem</div>
+<UL>
+<LI>Například instance třídy<tt> String </tt>disponují řadou metod, které vrací opět objekt téže třídy. Pokud potřebujeme na řetězec aplikovat
+	postupně několik metod, nemusíme vytvářet pomocné proměnné, ale můžeme metody zřetězit.
+<LI>Příklad:
+<pre>
+public class Zretezeni {
+   public static void main(String[] args) {
+      String s1 = "pampeliška";
+      int x = s1.toUpperCase().substring(5).indexOf('I');
+      System.out.println("I je " + (x + 1) + ". písmeno ve slově " + s1.toUpperCase().substring(5) + ".");
+         // vypíše "I je 2. písmeno ve slově LIŠKA."
+     }
+}
+</pre>
+</ul>
+
+
+<hr>
+<div class="nadpis2b" id="importTridy">
+Statický import třídy
+</div>
+<ul>
+    <li>Verze 5 jazyka Java přinesla možnost importovat statické prvky třídy, aby nebylo nutné odkazovat se na jejich vlastní třídu.
+    <li>Příklad – bez statického importu:
+<pre>
+double x = Math.cos(Math.PI * Math.pow(r, 2));
+</pre>
+    <li>Příklad – se statickým importem:
+<pre>
+import static java.lang.Math.*;
+...
+double x = cos(PI * pow(r, 2));
+</pre>
+    <li><b>Omezení:</b> Může dojít k názvovým konfliktům, pokud existují statické členy se stejnými názvy v různých importovaných třídách.
+    <li><b>Nevýhoda:</b> Nadměrné používání může vést k méně přehlednému kódu.
+</ul>
+
+
+<HR>
+<div class="nadpis2b" id="IOoperace">I/O operace</div>
+<ul>
+<li>Pro práci se soubory na disku, pro síťovou komunikaci, pro komunikaci mezi vlákny apod. potřebujeme
+	mechanismus přenosu/přesunu dat.
+<li>Základní způsob realizace vstupně-výstupních operací v&nbsp;Javě &ndash; pomocí <em>streamů</em> („proudů“).
+<li>Stream si lze představit jako trubku, jejíž konec máme k&nbsp;dispozici a můžeme „čerpat“ data z něho (tedy číst) 
+	nebo naopak do něho (tj. zapisovat).
+<li>Stream vytvoříme jako objekt, tedy instanci určité třídy.
+<li>Základní třídy pro práci se streamy obsahuje balík<tt> java.io</tt>.
+<li>Známe dvě hlavní kategorie streamů: <strong>binární</strong> a <strong>textové</strong>. Textové jsou specializované
+	na vstup/výstup textu, binární na obecný proud bajtů.
+<li><strong>Binární</strong> vstupní streamy jsou odvozeny od abstraktní třídy<tt> InputStream</tt>, výstupní 
+	od třídy<tt> OutputStream</tt>.
+<li><strong>Textové </strong>vstupní streamy jsou odvozeny od abstraktní třídy<tt> Reader</tt>, výstupní od 
+	třídy<tt> Writer</tt>.
+</ul>
+
+<div class="nadpis3">Životní cyklus streamu &ndash; 4 etapy:</div>
+<ol>
+<li>VYTVOŘENÍ (zavolání konstruktoru) &ndash; může se vytvářet přímo tam, kde se používá, anebo ho může 
+	vytvořit nějaký jiný objekt a předat (např. jako parametr metody nebo naopak jako její návratovou hodnotu).
+<li>OTEVŘENÍ &ndash; často už při vytváření, v&nbsp;každém případě však dříve, než se začne používat.
+	Otevření znamená, že se alokují potřebné systémové prostředky a stream se připraví pro práci.
+<li>POUŽITÍ streamu. Se streamem se provádějí požadované operace, tzn. volají se jeho metody.
+<li>UZAVŘENÍ &ndash; velmi důležité, často se na to zapomíná. Pokud neuzavřeme, vyčerpávají se systémové 
+	prostředky (file deskriptory apod.) a za druhé může mnoho dat zůstat nezapsaných (u&nbsp;výstupních streamů).
+	Streamy proto zavíráme ihned, když s&nbsp;nimi přestáváme pracovat.
+</ol>
+
+<div class="nadpis3">Vybrané druhy streamů</div>
+<p>Přestože se se všemi streamy pracuje prakticky stejně, určité rozdíly jsou v&nbsp;jejich ůčelu a tím i&nbsp;způsobu přípravy.
+Používají se například tyto druhy streamů:</p>
+<ul>
+<li><strong class="zlute">Souborové streamy</strong> &ndash; slouží ke čtení a zápisu souborů. Následující příklad ukazuje základní způsob 
+	čtení ze souborového streamu. Stream se otevře, v&nbsp;cyklu se z něho čte po bajtech (pozor &ndash; i&nbsp;když se čtou bajty, hodnota 
+	je typu <tt>int</tt>). Pokud je přečtena hodnota &minus;1, bylo dosaženo konce souboru). Všechny operace jsou uzavřeny do 
+	bloku <tt>try</tt> k&nbsp;zachycení výjimek. Streamy jsou instancemi tříd:
+	<ul>
+	<li><tt>FileInputStream </tt>pro čtení proudu bajtů ze souboru,
+	<li><tt>FileOutputStream </tt>pro zápis proudu bajtů do souboru,
+	<li><tt>FileReader </tt>pro čtení textu z&nbsp;textového souboru,
+	<li><tt>FileWriter </tt>pro zápis textu do textového souboru.
+	</ul>
+<li>K zápisu na výstup slouží metoda instance<tt> write()</tt>, ke čtení ze vstupu metoda instance<tt> read()</tt>:
+<div align="center"><img src="./img/basicStreams.gif" alt="" width="503" height="153" border="0"></div>
+<li>Ukázka použití:
+	<pre>
+try (FileInputStream fis =
+         new FileInputStream("soubor.dat")) {  // stream se hned otevře
+   int i = 0;
+   while ((i = fis.read()) >= 0) {           // čte se, dokud není konec souboru
+      // zpracování dat
+   }
+} catch (IOException e) {
+   e.printStackTrace();  // ošetření výjimky
+} 
+</pre>
+<hr>
+<li><strong class="zlute">Řetězcové streamy</strong> &ndash; umožňují snadno číst z&nbsp;řetězce a zapisovat do něj streamovým způsobem. 
+Stream pracuje nad objektem typu<tt> StringBuffer</tt>, ke kterému můžeme získat přímý přístup &ndash; lze ale také ze 
+streamu odvodit instanci třídy<tt> String</tt>. Streamy jsou instancemi tříd<tt> StringReader </tt>a<tt> StringWriter</tt>,
+používají se opět metody<tt> read() </tt>a<tt> write()</tt>. Ukázka:
+<pre>
+StringWriter sw = new StringWriter();
+sw.write("abcd");
+System.out.println(sw);
+</pre>
+<hr>
+<li><strong class="zlute">Filtrové streamy</strong> &ndash; skupina streamů, které slouží v&nbsp;podstatě k&nbsp;libovolnému zpracování 
+procházejících dat. Typickým představitelem jsou <strong>bufferované streamy</strong>, které implementují buffer (vyrovnávací 
+paměť). Například zápis do souboru, který by probíhal po samostatných bajtech, se provádí najednou až v&nbsp;okamžiku, kdy je jich 
+připraveno víc. Používáme třídy<tt> BufferedInputStream</tt>,<tt> BufferedOutputStream</tt>,<tt> BufferedReader </tt>
+a<tt> BufferedWriter</tt>.
+
+<li>Abychom nemuseli stále dokola řešit zavření streamu v bloku<tt> finally</tt>, můžeme využít variantu příkazu<tt> try</tt>, která se jmenuje<tt>
+<a href="https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html" target="_blank">try-with-resources</a></tt>. Pak máme zajištěno, že k uzavření streamu dojde bez ohledu na to, jestli výjimka nastane nebo ne.
+
+Ukázka:
+<pre>
+try (BufferedReader br = new BufferedReader(new FileReader("soubor.txt"))){
+    String s = "";
+    while ((s = br.readLine()) != null) {
+        System.out.println(s);
+    }
+} catch(IOException e){
+    e.printStackTrace();
+}
+</pre>
+Při použití bufferovaných <em>výstupních </em>streamů není zaručeno, kdy se data z&nbsp;bufferu přesunou do navazujícího streamu. K&nbsp;zajištění zápisu dat z&nbsp;bufferu proto v&nbsp;případě potřeby 
+voláme metodu<tt> flush()</tt>. To platí jen v průběhu práce se streamem. Na konci práce metoda<tt> close() </tt>automaticky provede i  <tt> flush()</tt>.
+<hr>
+<li><tt>PipedInputStream/PipedOutputStream </tt>a<tt> PipedReader/PipedWriter </tt>streamy.<br><br>
+	Tyto dva páry streamů představují tzv. <span class="zlute">rouru (pipe)</span>, což jsou vlastně vzájemně propojené streamy. Vezmeme jeden vstupní 
+	a jeden výstupní stream, propojíme je a s&nbsp;každým koncem pracujeme úplně stejně, jako by to byl normální vstupní, 
+	resp. výstupní stream. Nejčastějším použitím je komunikace mezi vlákny, kdy se v&nbsp;jednom vlákně vytvářejí nějaká data a 
+	současně se ve druhém tato data zpracovávají:<br>
+	<div align="center"><img src="img/pipedStreams.gif" alt="" width="503" height="163" border="0"></div>
+	<br>
+	Tyto streamy se vytvářejí tak, že vytvoříme jeden z&nbsp;nich a druhému ho předáme jako argument v&nbsp;konstruktoru. 
+	Jinou cestou je vytvořit je nezávisle a pak na některém z&nbsp;nich zavolat metodu<tt> connect()</tt>. Viz příklad:
+<pre>
+// první možnost
+PipedInputStream is = new PipedInputStream();
+PipedOutputStream os = new PipedOutputStream(is);
+
+// druhá možnost
+PipedOutputStream os = new PipedOutputStream();
+PipedInputStream is = new PipedInputStream(os);
+
+// třetí možnost
+PipedReader pr = new PipedReader();
+PipedWriter pw = new PipedWriter();
+pr.connect(pw);
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Hierarchie tříd datových proudů a textových proudů</div>
+<div align="center">
+<img src="img/io-inputstreamapi.gif" alt="" width="558" height="377" border="0">
+<br>
+<img src="img/io-readerapi.gif" alt="" width="404" height="249" border="0">
+<br>
+<img src="img/io-writerapi.gif" alt="" width="432" height="285" border="0">
+</div>
+
+<hr>
+<div class="nadpis2b" id="soubory">Práce se soubory a adresáři</div>
+<ul>
+<li>Java poskytuje platformově nezávislé rozhraní pro práci se souborovým systémem.
+<li>Konkrétní souborový systém a jeho vlastnosti závisí na operačním systému:
+	<ul>
+	<li>Unixové systémy (Linux, macOS) obvykle používají jeden adresářový strom s kořenem /.
+	<li>Windows používá označení diskových jednotek (např. C:) a obvykle zpětné lomítko \.
+    <li>Jednotlivé souborové systémy se liší například citlivostí na velikost písmen, povolenými znaky v názvech a podporovanými atributy.
+</ul>
+
+<li>Java se snaží tyto rozdíly skrýt prostřednictvím jednotného API. Konkrétní chování však může být závislé na operačním systému a souborovém systému.
+
+<li>Pro práci se soubory a adresáři se dnes používá především <b>NIO.2</b> (balík <tt>java.nio.file</tt>), zavedené v Javě 7.
+<ul>
+    <li>Rozhraní <tt>Path</tt> – reprezentuje cestu k souboru nebo adresáři.
+    <li>Třída <tt>Files</tt> – poskytuje statické metody pro práci se soubory a adresáři.
+</ul>
+<li>Starší třída <tt>File</tt> z balíku <tt>java.io</tt> je stále dostupná, ale pro nový kód se obvykle doporučuje <tt>Path</tt> a <tt>Files</tt>.
+</ul>
+
+
+<div class="nadpis3">Cesta k souboru – rozhraní <tt>Path</tt></div>
+<ul>
+<li><tt>Path</tt> je rozhraní reprezentující cestu v souborovém systému.
+<li>Samotný objekt <tt>Path</tt> nepředstavuje soubor ani nezaručuje, že soubor existuje. Uchovává pouze informaci o cestě.
+<li>Cestu vytvoříme nejčastěji pomocí statické metody <tt>Path.of()</tt> (Java 11+) nebo <tt>Paths.get()</tt> (Java 7+).
+
+<pre>
+import java.nio.file.Path;
+
+Path p1 = Path.of("C:/java/data.txt");
+Path p2 = Path.of("data", "documents", "report.txt");
+Path p3 = Path.of("data.txt");
+</pre>
+
+<li>Cesta může být:
+<ul>
+    <li><b>Absolutní</b> – jednoznačně určuje umístění v souborovém systému.
+    <li><b>Relativní</b> – určuje umístění vzhledem k aktuálnímu pracovnímu adresáři programu nebo jiné zvolené cestě.
+</ul>
+
+<li>Oddělovače cest není nutné skládat ručně – při použití více argumentů metody <tt>Path.of()</tt> se o jejich správné oddělení postará Java.
+<li>Pro běžné použití lze v řetězcích na Windows použít také dopředné lomítko /.
+
+<li><b>Užitečné metody rozhraní <tt>Path</tt>:</b>
+
+<table>
+    <tr>
+        <th>Metoda</th>
+        <th>Význam</th>
+    </tr>   
+    <tr>
+        <td class="tt">Path getFileName()</td>
+        <td>Název souboru nebo poslední části cesty</td>
+    </tr>
+    <tr>
+        <td class="tt">Path getParent()</td>
+        <td>Rodičovská cesta</td>
+    </tr>
+    <tr>
+        <td class="tt">Path getRoot()</td>
+        <td>Kořenová část cesty</td>
+    </tr>
+    <tr>
+        <td class="tt">boolean isAbsolute()</td>
+        <td>Zjištění, zda je cesta absolutní</td>
+    </tr>
+    <tr>
+        <td class="tt">Path toAbsolutePath()</td>
+        <td>Převedení na absolutní cestu</td>
+    </tr>
+    <tr>
+        <td class="tt">Path normalize()</td>
+        <td>Odstranění nadbytečných částí <span class="tt">.</span> a <span class="tt">..</span></td>
+    </tr>
+    <tr>
+        <td class="tt">Path resolve(Path p)</td>
+        <td>Připojení další části cesty</td>
+    </tr>
+    <tr>
+        <td class="tt">File toFile()</td>
+        <td>Převod na objekt <span class="tt">File</span></td>
+    </tr>
+</table>    
+
+<li><tt>Path</tt> je neměnný objekt – operace jako <tt>resolve()</tt> nebo <tt>normalize()</tt> vracejí novou instanci, nemění původní cestu.
+
+<li>Příklad skládání a úpravy cest:
+
+<pre>
+Path dir = Path.of("C:/java/projects");
+Path file = dir.resolve("data.txt");
+
+System.out.println(file);
+// C:\java\projects\data.txt (ve Windows)
+
+System.out.println(file.getFileName());
+// data.txt
+
+System.out.println(file.getParent());
+// C:\java\projects
+
+System.out.println(file.toAbsolutePath());
+</pre>
+
+</ul>
+
+
+<div class="nadpis3">Práce se soubory a adresáři – třída <tt>Files</tt></div>
+<ul>
+<li>Třída <tt>Files</tt> obsahuje statické metody pro vytváření, čtení, zápis, kopírování, přesouvání, mazání a zjišťování informací o souborech a adresářích.
+<li>Její metody pracují s objekty typu <tt>Path</tt>.
+</ul>
+
+<div class="nadpis4">Zjišťování informací o souborech</div>
+
+<table>
+    <tr>
+        <th>Metoda</th>
+        <th>Význam</th>
+    </tr>   
+    <tr>
+        <td class="tt">static boolean exists(Path p)</td>
+        <td>Zjišťuje, zda cesta existuje</td>
+    </tr>
+    <tr>
+        <td class="tt">static boolean notExists(Path p)</td>
+        <td>Zjišťuje, zda cesta neexistuje</td>
+    </tr>
+    <tr>
+        <td class="tt">static boolean isRegularFile(Path p)</td>
+        <td>Zjišťuje, zda jde o běžný soubor</td>
+    </tr>
+    <tr>
+        <td class="tt">static boolean isDirectory(Path p)</td>
+        <td>Zjišťuje, zda jde o adresář</td>
+    </tr>
+    <tr>
+        <td class="tt">static boolean isReadable(Path p)</td>
+        <td>Zjišťuje, zda je soubor čitelný</td>
+    </tr>
+    <tr>
+        <td class="tt">static boolean isWritable(Path p)</td>
+        <td>Zjišťuje, zda je soubor zapisovatelný</td>
+    </tr>
+    <tr>
+        <td class="tt">static long size(Path p)</td>
+        <td>Vrací velikost souboru v bajtech</td>
+    </tr>
+    <tr>
+        <td class="tt">static FileTime getLastModifiedTime(Path p)</td>
+        <td>Vrací čas poslední změny</td>
+    </tr>
+</table>
+
+
+<div class="nadpis4">Vytváření a mazání</div>
+<ul>
+<li>
+
+<pre>
+Path dir = Path.of("data/documents");
+
+// Vytvoření adresáře včetně případných nadřazených adresářů
+Files.createDirectories(dir);
+
+// Vytvoření nového souboru
+Path file = dir.resolve("report.txt");
+Files.createFile(file);
+
+// Smazání souboru
+Files.delete(file);
+
+// Smazání, pokud soubor existuje
+Files.deleteIfExists(file);
+</pre>
+  
+<li><tt>static Path createDirectory()</tt> vytvoří pouze jeden adresář; jeho rodič musí již existovat.
+<li><tt>static Path createDirectories()</tt> vytvoří také chybějící nadřazené adresáře.
+<li><tt>static void delete()</tt> smaže soubor nebo prázdný adresář. Neprázdný adresář je nutné nejprve vyprázdnit.
+<li><tt>static boolean deleteIfExists()</tt> je vhodná varianta, pokud není jisté, zda soubor existuje.
+</ul>
+
+<div class="nadpis4">Kopírování a přesouvání</div>
+
+<ul>
+<li>
+
+<pre>
+Path source = Path.of("data.txt");
+Path copy = Path.of("data-copy.txt");
+Path target = Path.of("archive/data.txt");
+
+// Kopírování
+Files.copy(source, copy);
+
+// Přesunutí nebo přejmenování
+Files.move(source, target);
+</pre>
+</ul>
+
+<div class="nadpis3">Čtení a zápis textových souborů</div>
+
+<ul>
+<li>Třída <tt>Files</tt> nabízí jednoduché metody pro práci s textovými soubory.
+
+<li>Pro malé a běžně velké textové soubory lze použít:
+
+<table>
+    <tr>
+        <th>Metoda</th>
+        <th>Význam</th>
+    </tr>   
+    <tr>
+        <td class="tt">static String readString(Path p)</td>
+        <td>Přečte celý obsah souboru do řetězce</td>
+    </tr>
+    <tr>
+        <td class="tt">static List&lt;String&gt; readAllLines(Path p)</td>
+        <td>Přečte všechny řádky do seznamu <tt>List&lt;String&gt;</tt></td>
+    </tr>
+    <tr>
+        <td class="tt">static Path writeString(Path p, CharSequence s)</td>
+        <td>Zapíše řetězec do souboru</td>
+    </tr>
+    <tr>
+        <td class="tt">static Path write(Path p, Iterable lines)</td>
+        <td>Zapíše posloupnost řádků do souboru</td>
+    </tr>
+</table>
+
+<li>Metody <tt>readString()</tt> a <tt>writeString()</tt> jsou dostupné od Javy 11.
+
+<li>Pokud není zadáno jiné kódování, používají UTF-8.
+
+<li>Při zápisu se existující soubor standardně přepíše.
+
+</ul>
+
+<div class="nadpis4">Příklad čtení a zápisu</div>
+<ul>
+
+<pre>
+import java.nio.file.*;
+import java.io.IOException;
+
+public class FileExample {
+    public static void main(String[] args) {
+        Path file = Path.of("data.txt");
+
+        try {
+            // Zápis do souboru
+            Files.writeString(file, "Ahoj, Java!\n");
+
+            // Načtení celého souboru
+            String content = Files.readString(file);
+
+            System.out.println(content);
+        } catch (IOException e) {
+            System.out.println("Chyba při práci se souborem: "
+                               + e.getMessage());
+        }
+    }
+}
+</pre>
+
+<li>Pro připojení textu na konec existujícího souboru lze použít <tt>StandardOpenOption.APPEND</tt>:
+
+<pre>
+Files.writeString(
+    file,
+    "Další řádek\n",
+    StandardOpenOption.CREATE,
+    StandardOpenOption.APPEND
+);
+</pre>
+
+<li>Pro větší soubory není vhodné načítat celý obsah najednou do paměti. V takovém případě lze použít například 
+<tt>BufferedReader</tt>, <tt>BufferedWriter</tt>, nebo proudové zpracování dat.
+</ul>
+
+<div class="nadpis3">Procházení obsahu adresáře</div>
+<ul>
+<li>Pro získání seznamu položek v adresáři slouží metoda <tt>Files.list(Path)</tt>.
+<li>Vrací <tt>Stream&lt;Path&gt;</tt>, jehož prvky představují jednotlivé soubory a podadresáře.
+<li>Stream je nutné uzavřít – vhodné je použití konstrukce <tt>try-with-resources</tt>.
+
+<li><b>Příklad výpisu souborů v adresáři:</b>
+<pre>
+Path dir = Path.of("documents");
+
+try (Stream&lt;Path&gt; files = Files.list(dir)) {
+    files.forEach(System.out::println);
+} catch (IOException e) {
+    System.out.println("Chyba: " + e.getMessage());
+}
+</pre>
+    
+<li><b>Výběr pouze souborů s příponou <span class="tt">.pdf:</span></b>
+<pre>
+try (Stream&lt;Path&gt; files = Files.list(dir)) {
+    files.filter(p -> p.toString().endsWith(".pdf"))
+         .forEach(System.out::println);
+}
+</pre>
+
+<li><b>Pro procházení celého adresářového stromu včetně podadresářů slouží <tt>Files.walk(Path)</tt>:</b>
+<pre>
+try (Stream&lt;Path&gt; files = Files.walk(dir)) {
+    files.filter(Files::isRegularFile)
+         .forEach(System.out::println);
+}
+</pre>
+
+<li><tt>Files.list()</tt> prochází pouze bezprostřední obsah adresáře.   
+<li><tt>Files.walk()</tt> prochází také podadresáře, a to rekurzivně.
+<li>Obě metody vracejí stream, který je třeba uzavřít.
+<li>Symbolické odkazy se standardně automaticky nenásledují.    
+</ul>
+
+<div class="nadpis3">Starší způsob práce – třída <tt>File</tt></div>
+<ul>
+<li>Třída <tt>File</tt> z balíku <tt>java.io</tt> představuje starší API pro práci s cestami k souborům a adresářům.
+<li>Objekt <tt>File</tt> rovněž nepředstavuje přímo obsah souboru, ale pouze abstraktní cestu.
+<li>Soubor nebo adresář nemusí v okamžiku vytvoření objektu existovat.
+<li>Základní konstruktor:
+
+<pre>
+File f = new File("data.txt");
+</pre>
+
+<li>Vybrané metody:
+<ul>
+    <li><tt>exists(), isFile(), isDirectory()</tt> – zjišťování vlastností.
+    <li><tt>getName(), getParent(), getPath()</tt> – získávání částí cesty.
+    <li><tt>length(), lastModified()</tt> – informace o souboru.
+    <li><tt>listFiles()</tt> – výpis obsahu adresáře.
+    <li><tt>mkdir(), mkdirs()</tt> – vytváření adresářů.
+    <li><tt>delete(), renameTo()</tt> – mazání a přejmenování.
+</ul>
+</ul>
+<hr>
+
+<div class="nadpis2b" id="junit">
+Testovací rámec	<img src="img/junit-logo.png" alt="JUnit logo" border="0" style="vertical-align:middle;">, testy řízený vývoj (Test-Driven Development) v&nbsp;Javě
+</div>
+<ul>
+<li>Test-Driven Development (TDD) je testy řízený vývoj softwaru. Pro každou část programu (metodu) vytvoříme test, který bude ověřovat její 
+	správnou funkci.
+<li>Testy je doporučeno vytvořit ještě dříve, než samotný program. Tvorba a ladění programu jsou pak snadné: spustíme vytvořenou sadu testů a pokud všechny 
+	testy dopadnou dobře, je program v&nbsp;pořádku (pokud jsou testy dobře napsané).
+<li>Testování je základním pilířem <i>extrémního programování</i>.
+<li><strong>JUnit</strong> je open source testovací rámec (framework) sloužící pro psaní opakovatelných testů pro jazyk Java. <u><strong>Předmětem testování jsou javovské metody.</strong></u>
+<li>Testování pomocí JUnit je založeno na jednoduchém principu: <u><strong>porovnání skutečných hodnot (výsledků) metod	s&nbsp;očekávanými</strong></u>.
+<li>Framework JUnit vznikl podle rámce SUnit pro programovací jazyk SmallTalk. Dále byl pak upraven pro použití v&nbsp;dalších programovacích 
+	jazycích, např. C# (pod názvem NUnit), Python (PyUnit), Fortran (fUnit), a C++ (CPPUnit). Tak vznikla celá rodina testovacích rámců, která se 
+	souhrnně označuje <strong>xUnit</strong>.
+<li>Existují však i jiné testovací rámce (viz <a href="http://en.wikipedia.org/wiki/List_of_unit_testing_frameworks" target="_blank">Wikipedia</a>), a to i pro Javu (JBehave, TestNG, ...)
+</ul>
+
+<div class="nadpis3">Obecná pravidla pro tvorbu testů</div>
+
+<ul>
+<li>Pojmem „test“ se rozumí testovací metoda, která slouží k testování nějaké metody programu.
+
+<li>Je vhodné testovat minimálně všechny public metody třídy. Většinou se netestují primitivní „gettery“ a „settery“. Metody se testují testovacími 
+	metodami, které se nazývají testy. Název testovací metody je obvykle buď stejný, jako název testované metody, nebo je na začátek názvu přidáno slovo „test“. Například pro testování metody<tt> mocnina() </tt>vytvoříme 
+  testovací metodu<tt> mocnina() </tt>nebo<tt> testMocnina()</tt>. 
+
+<li>Pro každou třídu programu vzniká jedna testovací třída. Název testovací třídy bývá zvykem vytvořit spojením názvu třídy testované a slova „Test“. Tedy pro 
+	třídu<tt> MojeTrida </tt>vzniká typicky testovací třída s názvem<tt> MojeTridaTest</tt>.
+
+<li><b>PRAKTICKY:</b>
+<ul>
+    <li>V prostředí IntelliJ IDEA je vhodné nejprve vytvořit samostatnou složku (např. s názvem<tt> test</tt>) na úrovni složky<tt> src</tt>. Poté u této složky pravým tlačítkem myši vyvoláme kontextovou nabídku a z nabídky <i>Mark Directory as</i> vybereme položku <i>Test Sources Root</i>.
+    <li>Poté si v této složce necháme vygenerovat základ testovací třídy tak, že v testované třídě umístíme textový kurzor na název třídy a stiskneme Alt + Insert. Z nabídky pak vybereme položku <i>Test...</i>
+</ul> 
+
+<li>Testovací třída importuje některé třídy z frameworku<tt> JUnit </tt>(některé „klasicky“, některé staticky – budeme se učit později).
+
+<li>Pokud je potřeba provést nějaké iniciační operace před spuštěním testu třídy (např. připojit se k databázi, ke vzdálenému počítači apod.), je možné připravit metodu s anotací<tt> @BeforeAll</tt>, která je automaticky spuštěna před všemi testy.
+
+<li>Po skončení testu třídy je automaticky spuštěna nepovinná metoda s anotací<tt> @AfterAll</tt>, kam je zase možné zapsat příkazy např. pro zakončení připojení k databázi, ke vzdálenému počítači apod.
+
+<li>K&nbsp;inicializaci a vyčistění prostředí mezi jednotlivými testy JUnit poskytuje metody s&nbsp;anotacemi<tt> @BeforeEach </tt> a 
+  <tt> @AfterEach </tt>, které jsou volány před každým, resp. po každém vykonání testu. Testy ve třídě tak od sebe mohou být izolovány.
+
+<li>Před testem je třeba připravit veškeré hodnoty, které metoda při své práci používá. Pak je metoda zavolána a následně je její výstup (výstupy) porovnán 
+s&nbsp;očekávanou (správnou) hodnotou. Pro účely testování je třeba, aby měl objektový program vhodně zvolenou strukturu. Pokud možno by měly být 
+dodrženy <strong>následující zásady</strong> (a to nejen pro účely testování, ale také kvůli přehlednosti programu a znovupoužitelnosti jeho metod):
+<ul>
+<li>Každá metoda dělá jen jednu operaci.
+<li>V&nbsp;metodách nemícháme vstupně-výstupní operace a zpracování dat. Jedná se o&nbsp;tzv. oddělení prezentační a aplikační logiky programu. Objektem 
+testování pomocí JUnit testů jsou pak zpravidla jen aplikační metody (které zpracovávají data).
+<li>Ideální jsou metody, kterým lze veškeré vstupy předat v&nbsp;podobě parametrů a výstupem je jedna hodnota, kterou metoda vrací (není tedy metodou s&nbsp;návratovým 
+typem <tt>void</tt>). Avšak: metody třídy/instance samozřejmě mají přímý přístup k&nbsp;proměnným třídy/instance, které jim tudíž není nutno předávat jako vstupní 
+parametry. Před spuštením testu je pak třeba nastavit hodnoty všech těchto proměnných, jejichž hodnota se v&nbsp;metodě používá.
+<li>Ukázka:
+<ul>
+  <li>Testovaná třída:
+  <pre>
+public class Kruh {
+    private double r;
+
+    public void setR(double r) {
+        this.r = r;
+    }
+
+    public double obvodKruhu() {
+        return 2 * Math.PI * r;
+    }
+
+    public double obsahKruhu() {
+        return Math.PI * r * r;
+    }
+
+    public static double obsahKruhu(double polomer) {
+        return Math.PI * polomer * polomer;
+    }
+}
+  </pre>
+  <li>Test třídy<tt> Kruh</tt>:
+  <pre>
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class KruhTest {
+
+    Kruh kruh;
+
+    @BeforeEach
+    void setUp() {
+        kruh = new Kruh();
+    }
+
+    @AfterEach
+    void tearDown() {
+    }
+
+    @Test
+    void testObsahKruhuStatic() {
+        double expected = Math.PI * 3.0 * 3.0;
+        assertEquals(expected, Kruh.obsahKruhu(3.0), 0.0001);
+    }
+
+    @Test
+    void testObvodKruhu() {
+        kruh.setR(4);
+        double expected = 2 * Math.PI * 4.0;
+        assertEquals(expected, kruh.obvodKruhu(), 0.0001);
+    }
+
+    @Test
+    void testObsahKruhu() {
+        kruh.setR(5.0);
+        double expected = Math.PI * 5.0 * 5.0;
+        assertEquals(expected, kruh.obsahKruhu(), 0.0001);
+    }
+}
+  </pre>
+</ul>
+</ul>
+</ul>
+
+<div class="nadpis3">Metody pro vyhodnocení testů</div>
+<p>Pro provedení konkrétních testů, tedy pro porovnání očekávaných hodnot se skutečnými, nabízí JUnit mnoho metod, které jsou přetížené pro různé porovnávané 
+datové typy. Všechny jsou typu<tt> static void</tt>, jejich kompletní popis je
+<a target="_blank" href="http://junit.org/javadoc/latest/org/junit/Assert.html">tady</a>,
+zde jsou uvedeny některé z nich:</p>
+<ul>
+<li><tt>assertEquals(java.lang.String message, expected_value, actual_value) </tt>
+	<br>Porovná očekávanou hodnotu<tt> expected_value </tt>se skutečnou hodnotou<tt>
+	actual_value</tt>, při nerovnosti je vyvoláno selhání testu s oznámením chybového hlášení předaného v parametru<tt> message</tt>. Datové typy 
+	parametrů<tt> expected_value </tt>a<tt> actual_value </tt>nejsou uvedeny, jelikož metoda má mnoho přetížení pro nejrůznější typy. Parametr<tt>
+	message </tt>je nepovinný (vypíše se při selhání).
+	
+<li><tt>assertEquals(String message, double expected, double actual, double delta)</tt>
+	<br>
+  Speciální verze předchozí metody pro porovnání reálných čísel. Čísla se mohou lišit o hodnotu<tt> delta</tt>.
+  
+<li><tt>assertArrayEquals(String message, byte[] expecteds, byte[] actuals)</tt>
+	<br>Porovnání dvou polí. Metoda je mnohokrát přetížena a umožňuje porovnání polí všech primitivních datových typů i polí objektů.
+	Parametr<tt> message </tt>je nepovinný.
+
+<li><tt>assertTrue(java.lang.String message, boolean condition) </tt>
+	<br>Vyhodnotí výrok. V&nbsp;případě, že výrok není<tt> true</tt>, je vyvoláno selhání testu s&nbsp;chybovým hlášením předaným v&nbsp;nepovinném 
+	parametru<tt> message</tt>.
+   
+<li><tt>assertFalse(java.lang.String message, boolean condition)</tt>
+	<br>Vyhodnotí výrok. V&nbsp;případě, že výrok není<tt> false</tt>, je vyvoláno selhání testu s&nbsp;chybovým hlášením předaným v&nbsp;nepovinném 
+	parametru<tt> message</tt>. Parametr<tt> message </tt>je nepovinný.
+	
+<li><tt>assertNotNull(java.lang.String message, java.lang.Object object)</tt>
+	<br>Testuje, zda objekt předaný v&nbsp;parametru<tt> object </tt>není<tt> null</tt>. V&nbsp;opačném případě je vyvoláno selhání s&nbsp;chybovým 
+	hlášením<tt> message</tt>. Parametr<tt> message </tt>je nepovinný.
+
+<li><tt>assertNull(java.lang.String message, java.lang.Object object)</tt>
+	<br>Testuje, zda předaný objekt je<tt> null</tt>. V opačném případě je vyvoláno selhání s chybovým hlášením<tt> message</tt>. Parametr<tt>
+	message </tt>je nepovinný.
+
+<li><tt>assertSame(java.lang.String message, java.lang.Object expected, java.lang.Object actual)</tt>
+	<br>Testuje, zda se parametry<tt> expected </tt>a<tt> actual </tt>odkazují na stejný objekt. V&nbsp;opačném případě je vyvoláno selhání 
+	s&nbsp;chybovým hlášením<tt> message</tt>. Parametr<tt> message </tt>je nepovinný.
+
+<li><tt>assertNotSame(java.lang.String message, java.lang.Object expected, java.lang.Object actual)</tt>
+	<br>Testuje, zda parametry očekávaný (<tt>expected</tt>) a skutečný (<tt>actual</tt>) neodkazují na tentýž objekt. V&nbsp;opačném případě dojde 
+	k&nbsp;selhání testu s&nbsp;chybovým hlášením<tt> message</tt>. Parametr<tt> message </tt>je nepovinný.
+
+<li><tt>assertThat(T actual, Matcher&lt;T&gt; matcher)</tt>
+	<br>
+  Testuje, zda objekt<tt> actual </tt>splňuje podmínku stanovenou v&nbsp;objektu<tt> matcher</tt>.<tt> Matcher </tt>je rozhraní, lze jej implementovat, ale lepší je
+  vytvořit podtřídu třídy<tt> BaseMatcher</tt>, která ho již implementuje. Je třeba překrýt metody<tt> boolean matches(Object arg0)</tt>
+  a <tt>public void describeTo(Description description)</tt>.  
+  <ul>
+    <li>V metodě<tt> describeTo </tt>uvedeme slovní popis matcheru.
+    <li>Metodu<tt> assertThat </tt>a třídu<tt> BaseMatcher </tt>musíme importovat následujícími příkazy:
+        <pre>
+        import static org.hamcrest.MatcherAssert.assertThat;
+        import org.hamcrest.BaseMatcher;
+        </pre>
+    <li><b>PRAKTICKY:</b> V prostředí IntelliJ IDEA přidáme do našeho projektu knihovnu<tt> org.hamcrest </tt> takto: <i>File</i> &gt;&gt;
+    <i>Project structure</i> &gt;&gt; <i>Libraries</i> &gt;&gt; tlačítko +  &gt;&gt; <i>From Maven...</i> &gt;&gt; zadáme hledaný řetězec<tt>
+    org.hamcrest </tt> &gt;&gt; vybereme nejnovější verzi, např.<tt> org.hamcrest:hamcrest:3.0</tt>. 
+  </ul>
+  
+	
+<li><tt>fail(java.lang.String message) </tt>
+	<br>Vyvolá selhání testu s nepovinným chybovým hlášením<tt> message</tt>. Příklady použití:
+    <ul>
+        <li>Metodu<tt> fail </tt> můžeme použít k ukončení testu jako neúspěšného, pokud zjistíme, že test nesplnil určitou podmínku, kterou nelze snadno otestovat standardními metodami typu<tt> assertEquals </tt>nebo<tt> assertTrue</tt>.
+        <li>Když chceme dát jasně najevo, že by test neměl dospět k určitému místu v kódu, můžeme použít<tt> fail() </tt>jako způsob, jak 
+        zajistit, že test skončí selháním.
+        <li>Volání této metody můžeme také dočasně vložit do testů, které ještě nemáme hotové, abychom je nezapomněli dodělat.
+    </ul>
+     
+	
+<li>Ukázka použití metody<tt> assertThat </tt> s vlastním „matcherem“:
+<pre>
+import org.hamcrest.BaseMatcher;
+import org.hamcrest.Description;
+
+public class StringObsahujeRodneCislo extends BaseMatcher {
+
+    public boolean matches(Object arg0) {
+        if (arg0 instanceof String) {
+            String rcStr = (String) arg0;
+            String rcStr2 = rcStr.trim();
+            long cislo = Long.valueOf(rcStr2);
+            if ((cislo % 11 == 0) && rcStr2.length() &lt;= 10 && rcStr2.length() &gt;= 9) {
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void describeTo(Description description) {
+        description.appendText("A string of 9-10 digits that represents a number divisible by 11.");
+    }
+}
+
+...
+
+String rc = new String("8403262428");
+assertThat(rc, new StringObsahujeRodneCislo());
+</pre>
+
+<li>Můžeme použít i&nbsp;předchystané „matchery“, které získáme voláním příslušných statických metod třídy<tt> org.hamcrest.Matchers</tt>. Příklad:
+<pre>
+public class Testovana {
+
+    @Override
+    public String toString() {
+        return "Hello world";
+    }
+}
+
+import Testovana;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.*;
+
+public class TestovanaTest {
+    
+    public TestovanaTest() {
+    }
+
+    @Test
+    public void testToString() {
+        System.out.println("toString");
+        Testovana instance = new Testovana();
+        String expResult = "";
+        String result = instance.toString();
+        assertThat(result, equalTo("Hello"));          // test selže
+        assertThat(result, containsString("Hello"));   // test projde
+
+        Object obj = instance.toString();
+        assertThat(obj, instanceOf(String.class));     // test projde
+    }
+}
+</pre>
+
+</ul>
+
+<div class="nadpis3">Časové omezení testů</div>
+<ul>
+<li>Anotací<tt> @Timeout(sekundy) </tt>můžeme omezit délku trvání testu. Pokud test do stanoveného limitu neskončí, je vyvoláno selhání. Příklad
+    použití:
+    <pre>
+    @Test
+    @Timeout(5) // Pokud test neskončí během 5 sekund, tak selže.
+    void testXY() {
+        ...
+    }
+    </pre>
+
+    Můžeme použít i jiné jednotky času, od nanosekund po dny (konstanty třídy<tt> java.util.concurrent.TimeUnit</tt>). 
+    Příklad nastavení limitu na 2 minuty:
+    
+    <pre>
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void testXY() {
+        ...
+    }
+    </pre>
+</ul>
+
+
+<div class="nadpis3">Další odkazy k JUnit</div>
+<ul>
+<li><a href="https://junit.org/junit5/docs/current/api/" target="_blank">JUnit API</a>
+<li><a href="https://hamcrest.org/JavaHamcrest/javadoc/2.1/" target="_blank">Hamcrest API</a>
+<li><a target="_blank" href="http://cs.wikipedia.org/wiki/JUnit">http://cs.wikipedia.org/wiki/JUnit</a>
+</ul>	
+
+<hr>
+
+<div id="javadoc" class="nadpis2b">Programátorská dokumentace pomocí JavaDoc</div>
+<ul>
+<li>Základním a standardním prostředkem je tzv. dokumentace API.
+<li>Dokumentujeme především veřejné (public) a chráněné (protected) prvky (metody, proměnné). Ostatní dle potřeby.
+<li>Dokumentaci píšeme přímo do zdrojového kódu programu ve speciálních dokumentačních komentářích vpisovaných před 
+	příslušné prvky (metody, proměnné).
+<li>Typy komentářů
+	<ul>
+	<li><span class="zlute">řádkové</span> &ndash; od značky <tt>//</tt> do konce řádku, nepromítnou se do dokumentace API.
+		<ul>
+		<li>Příklad:<tt> utrata = pocetPiv * 30; // výpočet útraty</tt>
+		</ul>
+	<li><span class="zlute">blokové</span> &ndash; začínají <tt>/*</tt> a končí <tt>*/</tt>,
+		mezitím komentář na libovolném počtu řádků. Nepromítnou se do dokumentace API.
+		<ul>
+		<li>Příklad:<tt> /* Toto je muj prvni<br>skvělý,<br>jedinečný program,<br>který nic nedělá. */</tt>
+		</ul>
+	<li><span class="zlute">dokumentační</span> &ndash; od značky <tt>/**</tt> po značku <tt>*/</tt>,
+		může být opět na libovolném počtu řádků. Každý další řádek může začínat mezerami či <tt>*</tt>, hvězdička se 
+		v&nbsp;komentáři neprojeví. <u>Promítnou</u> se do dokumentace API.
+	</ul>
+<li>Dokumentační komentáře uvádíme především:
+	<ul>
+	<li>Před hlavičkou třídy – pak komentuje třídu jako celek.
+	<li>Před hlavičkou metody nebo proměnné &ndash; pak komentuje příslušnou metodu nebo proměnnou.
+	</ul>
+<li>V dokumentačních komentářích lze používat HTML tagy!
+</ul>
+
+<div class="nadpis3">Generování dokumentace</div>
+<ul>
+<li>Dokumentace má standardně podobu HTML stránek (s rámy nebo bez).
+<li>Dokumentace je generována nástrojem <em>javadoc</em> přímo ze zdrojového textu tříd. Na příkazovém řádku použijeme příkaz <em>javadoc</em>, v&nbsp;prostředí IDE najdeme příkaz k&nbsp;vytvoření dokumentace v&nbsp;menu.
+<li>Spuštění v IntelliJ IDEA: nabídka Tools >> Generate JavaDoc
+</ul>
+
+<div class="nadpis3">Značky JavaDoc (vybrané)</div>
+<ul>
+<li><tt>@author <em>jméno a příjmení autora</em></tt> – specifikuje autora programu; v případě více autorů se tato značka použije víckrát
+<li><tt>@version <em>verze</em></tt> – označuje verzi API, např. "1.0"
+<li><tt>@deprecated</tt> – informuje, že prvek je zavrhovaný (zastaralý)
+<li><tt>@throws <em>výjimka</em></tt> – popisuje informace o výjimce, kterou metoda propouští („vyhazuje“ pomocí <tt>throws</tt>)
+<li><tt>@param <em>parametr popis</em></tt> – popisuje jeden parametr metody
+<li><tt>@see <em>odkaz</em></tt> – uvedeme odkaz, kam je také doporučeno nahlédnout (související věci)
+<li><tt>@link <em>URL odkaz</em></tt> – uvedeme odkaz ve formě URL, kam je také doporučeno nahlédnout
+<li> Další značky: <a href="https://en.wikipedia.org/wiki/Javadoc#Table_of_Javadoc_tags" target="_blank">
+	https://en.wikipedia.org/wiki/Javadoc#Table_of_Javadoc_tags
+	</a>
+</ul>
+<div class="nadpis3">Ukázka okomentované třídy</div>
+<pre>
+package geometrie;
+</pre>
+<pre>
+<span style="color:yellow">/**
+ * Třída implementující geometrický útvar &lt;strong&gt;obdélník&lt;/strong&gt; s atributy
+ * &lt;i&gt;vyska&lt;/i&gt; a &lt;i&gt;sirka&lt;/i&gt; a metodou pro výpočet obvodu.
+ *
+ * @author Petr Jedlička
+ * @version 1.00, 18. 10. 2025
+ */</span>
+ public class Obdelnik {
+
+    <span style="color:yellow">/**
+     * Výška obdélníku.
+     */</span>
+    private double vyska;
+
+    <span style="color:yellow">/**
+     * Šířka obdélníku.
+     */</span>
+    private double sirka;
+
+    <span style="color:yellow">/**
+     * Konstruktor obdélníku s parametry typu &lt;tt&gt;double&lt;/tt&gt;.
+     *
+     * @param vyska Reálné číslo vyjadřující výšku obdélníku.
+     * @param sirka Reálné číslo vyjadřující šířku obdélníku.
+     */</span>
+    public Obdelnik(double vyska, double sirka) {
+        this.vyska = vyska;
+        this.sirka = sirka;
+    }
+
+    <span style="color:yellow">/**
+     * Konstruktor obdélníku s parametry typu &lt;tt&gt;String&lt;/tt&gt;. Ve svém těle volá konstruktor {@link #Obdelnik(double, double)}, který provede nastavení hodnot atributů {@link #vyska} a {@link #sirka}.
+     *
+     * @param vyska Číslo v podobě řetězce vyjadřující výšku obdélníku.
+     * @param sirka Číslo v podobě řetězce vyjadřující šířku obdélníku.
+     * @throws NumberFormatException Pokud řetězce zadané jako skutečné parametry při volání metody neobsahují reálná čísla.
+     */</span>
+     public Obdelnik(String vyska, String sirka) throws NumberFormatException {
+        this(Double.valueOf(vyska), Double.valueOf(sirka));
+     }
+
+    <span style="color:yellow">/**
+     * Metoda, která počítá obvod obdélníku.
+     *
+     * @return Obvod obdélníku.
+     */</span>
+    public double getObvod() {
+        return 2 * (vyska + sirka);
+    }
+}
+</pre>
+<ul>
+<li>Nástroj JavaDoc poté vygeneruje dokumentaci v&nbsp;<a href="javadoc/geometrie/Obdelnik.html" target="_blank">této podobě</a>.
+</ul>
+
+<hr><hr>
+
+<div id="theEnd">The End</div>
+</BODY>
+</HTML>

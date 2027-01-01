@@ -1,0 +1,747 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN"> 
+<HTML>
+<HEAD>
+  <META HTTP-EQUIV="Content-type" CONTENT="text/html; charset=windows-1250">
+  <TITLE>PJJ - přednáška 6</TITLE>
+  <LINK rel="stylesheet" type="text/css" href="styly.css">
+  <LINK rel="stylesheet" type="text/css" href="print.css" media="print">
+</HEAD>
+
+<BODY>
+<DIV class="nadpis1">Programovací jazyk Java</DIV>
+<DIV class="nadpis2">6. přednáška</DIV>
+
+<HR>
+
+<DIV class="nadpis2b">Obsah</DIV>
+<UL>
+    <LI><A href="#JSON">Práce se soubory ve formátu JSON</A>
+    <LI><A href="#vlakna">Vlákna</A>
+</UL>
+
+
+
+<HR><HR>
+<DIV class="nadpis2b" id="JSON">Práce se soubory ve formátu JSON</DIV>
+
+<DIV class="nadpis3">Motivace</DIV>
+
+<UL>
+<LI><B>JSON (JavaScript Object Notation)</B> řeší problém, jak předat data mezi:
+    <UL>
+    <LI>dvěma aplikacemi,
+    <LI>klientem a serverem,
+    <LI>webovou stránkou a backendem,
+    <LI>mobilní aplikací a cloudem?
+    </UL>
+
+<LI>Výhody:
+    <UL>
+    <LI>textový formát,
+    <LI>čitelný člověkem,
+    <LI>nezávislý na programovacím jazyce,
+    <LI>dnes nejpoužívanější formát pro webová API.
+    </UL>
+<LI>Následující ukázka JSON souboru obsahuje pole dvou objektů Student:
+
+<PRE>
+    [
+      {
+        "jmeno": "Jan Novák",
+        "vek": 20,
+        "prumerZnamek": 1.45,
+        "aktivniStudent": true,
+        "telefon": null,
+        "adresa": {
+          "mesto": "Brno",
+          "psc": "60200"
+        },
+        "predmety": [
+          "Programování",
+          "Databáze",
+          "Matematika"
+        ]
+      },
+      {
+        "jmeno": "Eva Svobodová",
+        "vek": 22,
+        "prumerZnamek": 1.12,
+        "aktivniStudent": false,
+        "telefon": null,
+        "adresa": {
+          "mesto": "Olomouc",
+          "psc": "77900"
+        },
+        "predmety": [
+          "Ekonomie",
+          "Statistika"
+        ]
+      }
+    ]  
+</PRE>
+</UL>
+
+
+<DIV class="nadpis3">Datové typy JSON</DIV>
+
+<CENTER>
+<TABLE>
+    <TBODY><TR>
+        <TH>JSON</TH>
+        <TH>Příklad</TH>
+    </TR>   
+    <TR>
+        <TD>String</TD>
+        <TD>"Petr"</TD>
+    </TR>
+    <TR>
+        <TD>Number</TD>
+        <TD>123</TD>
+    </TR>
+    <TR>
+        <TD>Boolean</TD>
+        <TD>true</TD>
+    </TR>
+    <TR>
+        <TD>Null</TD>
+        <TD>null</TD>
+    </TR>
+    <TR>
+        <TD>Object</TD>
+        <TD>{ ... }</TD>
+    </TR>
+    <TR>
+        <TD>Array</TD>
+        <TD>[ ... ]</TD>
+    </TR>
+</TBODY></TABLE></CENTER>
+
+<DIV class="nadpis3">Knihovny pro práci s JSON v Javě</DIV>
+
+<UL>
+<LI>Samotná Java SE neposkytuje vlastní standardní knihovnu pro práci s JSON. Existuje však několik externích knihoven.
+<LI>My budeme využívat jednu z nejrozšířenějších knihoven – <SPAN class="pozn"><B>Jackson</B></SPAN>. 
+<LI>Její použití je jednoduché, nabízí především pohodlné mapování JSON přímo na objekty Java, což je pro běžného programátora velmi praktické. 
+
+<LI>Třída
+<PRE>
+public class Student {
+    private String firstName;
+    private String lastName;
+    private int yearOfBirth;
+    private double studyAverage;
+    private boolean active;
+
+    public Student(String firstName, String lastName,
+                   int yearOfBirth, double studyAverage,
+                   boolean active) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.yearOfBirth = yearOfBirth;
+        this.studyAverage = studyAverage;
+        this.active = active;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public int getYearOfBirth() {
+        return yearOfBirth;
+    }
+
+    public double getStudyAverage() {
+        return studyAverage;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+}
+
+</PRE>
+<LI>Takto vytvořená instance třídy <TT>Student</TT>
+<PRE>
+Student student = new Student(
+    "Jan", "Novák", 2003, 1.75, true
+);
+</PRE>
+<LI>bude v JSON fomátu vypadat takto:
+<PRE>
+{
+    "firstName": "Jan",
+    "lastName": "Novák",
+    "yearOfBirth": 2003,
+    "studyAverage": 1.75,
+    "active": true
+}
+</PRE>
+
+<LI>Pokud má třída objektu určeného k uložení do JSON pouze parametrický konstruktor, je potřeba ve třídě pomocí anotace <TT>@JsonCreator</TT> určit 
+    konstruktor (případně statickou tovární metodu), který má Jackson použít při vytváření instance objektu (po načtení z JSON).
+<LI>Dále je potřeba pomocí anotace <TT>@JsonCreator</TT> určit, ke které vlastnosti JSON se vztahuje konkrétní parametr konstruktoru.  
+<LI>Konstruktor výše uvedené třídy Student by pak vypadal takto:
+<PRE>
+    @JsonCreator
+    public Student_param(@JsonProperty("firstName") String firstName,
+                         @JsonProperty("lastName") String lastName,
+                         @JsonProperty("yearOfBirth") int yearOfBirth,
+                         @JsonProperty("studyAverage") double studyAverage,
+                         @JsonProperty("active") boolean active) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.yearOfBirth = yearOfBirth;
+        this.studyAverage = studyAverage;
+        this.active = active;
+    }
+</PRE>
+
+<LI>Druhou variantou je přidat do třídy bezparametrický konstruktor.
+<PRE>
+    public Student() {}
+</PRE>
+<LI>Pak je však potřeba do třídy doplnit gettery, protože při vytváření objektu z dat v JSON souboru je nejprve zavolán bezparametrický konstruktor následně jsou hodnoty proměnných
+    nastaveny pomocí setterů. 
+<LI>V obou případech, pokud nejsou proměnné <TT>public</TT>, musí mít třída gettery. 
+</UL>
+
+
+<DIV class="nadpis3">Serializace – uložení objektu do souboru</DIV>
+<UL>
+<LI>Pracujeme s instancí třídy <TT>ObjectMapper</TT>. Její metoda <TT>writeValue()</TT> zajistí převod objektu do JSON a jeho zápis do souboru.
+<PRE>
+    ObjectMapper mapper = new ObjectMapper();
+
+    Student student = new Student(
+        "Jan", "Novák", 2006, 1.75, true
+    );
+    
+    mapper.writerWithDefaultPrettyPrinter().writeValue(new File("student.json"), student);
+</PRE>
+<LI>Metoda <TT>writerWithDefaultPrettyPrinter</TT> zajišťuje odsazování a zalamování řádků v JSON souboru, aby byl přehlednější pro člověka. Jiný význam nemá.
+<LI>Výsledek zápisu tří objektů <TT>Student</TT> do souboru JSON pouze metodou <TT>writeValue</TT>:
+
+<PRE>
+    [{"firstName":"Jan","lastName":"Novák","yearOfBirth":2006,"studyAverage":1.75,"active":true},{"firstName":"Eva","lastName":"Svobodová","yearOfBirth":2005,"studyAverage":1.63,"active":true},{"firstName":"Petr","lastName":"Dvořák","yearOfBirth":2004,"studyAverage":2.12,"active":false}]
+</PRE>
+<LI>Výsledek zápisu tří objektů <TT>Student</TT> do souboru JSON při použití metody <TT>writerWithDefaultPrettyPrinter</TT>:
+
+<PRE>
+[ {
+  "firstName" : "Jan",
+  "lastName" : "Novák",
+  "yearOfBirth" : 2006,
+  "studyAverage" : 1.75,
+  "active" : true
+}, {
+  "firstName" : "Eva",
+  "lastName" : "Svobodová",
+  "yearOfBirth" : 2005,
+  "studyAverage" : 1.63,
+  "active" : true
+}, {
+  "firstName" : "Petr",
+  "lastName" : "Dvořák",
+  "yearOfBirth" : 2004,
+  "studyAverage" : 2.12,
+  "active" : false
+} ]
+</PRE>
+
+<LI>Metodě <TT>writeValue</TT> můžeme jako druhý parametr zadat nejen jednotlivý objekt, ale i kolekci (tedy <TT>List</TT> nebo <TT>Set</TT>). 
+</UL>
+
+<DIV class="nadpis3">Deserializace – načtení objektu ze souboru JSON</DIV>
+<UL>
+<LI>Čtení po jednotlivých objektech:
+    <PRE>
+    ObjectMapper mapper = new ObjectMapper();
+    
+    Student student = mapper.readValue(
+      new File("student.json"),
+        Student.class
+    );
+    </PRE>
+<LI>Načtení všech objektů do seznamu najednou:
+    <PRE>
+    List&lt;Student&gt; nacteniStudenti =
+                mapper.readValue(
+                        new File("studenti.json"),
+                        new TypeReference&lt;List&lt;Student&gt;&gt;() {}
+                );
+    </PRE>
+</UL>
+
+<HR>
+<DIV class="nadpis2b" id="vlakna">Vlákna</DIV>
+<UL>
+<LI>Vlákna představují způsob, jak v&nbsp;rámci jednoho procesu provádět více činností paralelně (na počítači s&nbsp;více procesory nebo 
+	s&nbsp;vícejádrovým procesorem) nebo pseudoparalelně (na počítači s jedním jednojádrovým procesorem).
+<LI>Vlákno je posloupností po sobě jdoucích operací (příkazů, instrukcí, ...). Každý proces je tvořen nejméně jedním vláknem. 
+	V&nbsp;rámci každého z&nbsp;vláken je vykonáván kód nezávisle na ostatních vláknech. 
+<LI>Java přímo podporuje vícevláknový běh programu. Vícevláknové programování má smysl například u těchto typů úloh:
+  <UL>
+  <LI>u časově náročných výpočtů, kdy jedno vlákno provádí výpočet a druhé vlákno může průběžně informovat uživatele o&nbsp;stavu výpočtu,
+  <LI>za účelem využití času stráveného čekáním na vstup od uživatele,
+  <LI>pokud program simuluje aktivitu více entit, např. pohyb molekul plynu,
+  <LI>u&nbsp;klient&ndash;server aplikací, kde bývá často pro obsluhu každého připojeného klienta vytvořeno samostatné vlákno,
+  <LI>v úlohách typu producent–konzument, kde producent připravuje data, která konzument spotřebovává.
+  </UL>
+ <LI>Vlákna mají oproti procesům řadu výhod:
+ <UL>
+ 	<LI>Vlákno se vytvoří rychleji než proces.
+ 	<LI>Vlákno se ukončí rychleji než proces.
+	<LI>Mezi vlákny se rychleji přepíná než mezi procesy.
+	<LI>Lze dosáhnout lepší strukturalizace programu.
+  </UL>
+  <LI>Vlákno lze vytvořit děděním z třídy<TT> Thread </TT>nebo implementací rozhraní<TT> Runnable</TT>.
+</UL>
+
+<HR>
+<DIV class="nadpis3">Třída<TT> Thread</TT></DIV>
+<UL>
+<LI>Vlákno lze vytvořit jako instanci třídy<TT> java.lang.Thread </TT>nebo její podtřídy.
+<LI>V nejjednodušším případě stačí odvodit potomka od třídy<TT> Thread </TT>a překrýt klíčovou metodu<TT> run()</TT>, která popisuje, co 
+	vlákno při svém běhu vlastně dělá. Metoda<TT> run() </TT>vlákna se nespouští přímo, ale pomocí volání metody<TT> start() </TT>zděděné ze 
+	třídy<TT> Thread</TT>.
+<LI>Příklad:<BR>
+<PRE>
+public class Vlakno extends Thread {
+
+  public Vlakno(String jmeno) {
+    super(jmeno);
+  }
+
+  public void run() {
+    for (int i = 1; i <= 3; i++) {
+      System.out.println(i + ". " + getName());
+      try {
+        Thread.sleep(1000);
+      }
+      catch(InterruptedException e) {
+        System.out.println("Jsem vzhuru - " + getName());
+      }
+    }
+  }
+
+  public static void main(String[] args) {
+    Vlakno vl = new Vlakno("Adam");
+    vl.start();
+    new Vlakno("Barbora").start();
+    new Vlakno("Cyril").start();
+  }
+}
+</PRE>
+<LI>Poznámka: Metoda<TT> getName() </TT>vrací název konkrétní instance vlákna.
+<LI><A href="https://www.programiz.com/java-programming/online-compiler/" target="_blank">Online Java Compiler (na vyzkoušení kódu)</A>
+</UL>
+
+<HR>
+<DIV class="nadpis3">Vybrané metody pro práci s&nbsp;vlákny</DIV>
+<UL>
+<LI>Metoda<TT> Thread.State getState() </TT>vrací aktuální stav vlákna (NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED). 
+<LI>Metodou<TT> void Thread.yield() </TT>může vlákno nabídnout předání řízení jinému vláknu.
+<LI>Metodou<TT> void Thread.sleep(long millis) </TT>lze vlákno uspat na zadaný počet milisekund.
+<LI>Metoda<TT> void interrupt() </TT>požádá vlákno o přerušení jeho činnosti.
+<LI>Metoda<TT> Thread Thread.currentThread() </TT>vrací referenci na právě vykonávané vlákno.
+<LI>Metoda<TT> boolean Thread.currentThread().isInterrupted() </TT>testuje, jestli právě vykonávanému vláknu nebyl zaslán požadaven na přerušení.
+
+<!--
+<li>Metodou<tt> void wait() </tt>lze vlákno pozastavit do doby, kdy bude probuzeno metodou<tt> void notify() </tt>nebo<tt> void notifyAll()</tt>,
+	příp. přerušeno metodou<tt> void interrupt()</tt>.
+<li>Volání metod<tt> notify() </tt>a<tt> notifyAll() </tt>se umísťuje uvnitř synchronizovaného bloku nebo synchronizované metody daného objektu, jehož monitor (zámek) vlákna sdílejí.
+-->
+
+<LI>Metodou<TT> boolean isAlive() </TT>lze o&nbsp;jiném vláknu zjistit, jestli je „naživu“, tzn. mezi spuštěním metodou<TT> start() </TT>a
+	ukončením metody<TT> run()</TT>.
+<LI>Pokud někdy potřebujeme počkat na doběhnutí nějakého vlákna, můžeme voláním metody<TT> void join() </TT>jiného vlákna pozastavit běh metody 
+	do doby, než dokončí svou práci vlákno, u něhož je metoda volána. Existuje i&nbsp;varianta<TT> void join(long millis)</TT>, která čeká 
+	maximálně po stanovenou dobu.
+</UL>
+
+<HR>
+
+<DIV class="nadpis3">Stavy vlákna</DIV>
+<UL>
+<LI>Každé vlákno se v každém okamžiku nachází v&nbsp;jednom z&nbsp;pěti možných stavů.
+	<IMG src="img/stavy_vlaken.jpg" class="presCelou"><BR><SPAN class=titulek>Obrázek 1: Možné stavy vlákna</SPAN>
+<LI>Stavy vláken jsou:
+	<UL>
+	<LI><SPAN class=zlute>Nové vlákno</SPAN> &ndash; vlákno bylo vytvořeno (pomocí <TT>new</TT>), ale dosud nebylo spuštěno 
+		metodou <TT>start()</TT>.
+	<LI><SPAN class=zlute>Běhuschopné vlákno</SPAN> &ndash; metoda <TT>start()</TT> již proběhla. V tomto stavu je vlákno je způsobilé k běhu. 
+        Buď právě vykonává instrukce na procesoru, nebo čeká na přidělení procesorového času plánovačem operačního systému.
+	<LI><SPAN class=zlute>Běhuneschopné</SPAN> &ndash; vlákno, které např.:
+		<UL>
+        <LI>čeká na monitor (viz níže) – stav BLOCKED,
+        <LI>čeká na oznámení (např. po zavolání metody <TT>join()</TT>) – stav WAITING,
+        <LI>čeká s časovým omezením (např. po zavolání <TT>Thread.sleep(5000)</TT> nebo <TT>thread.join(5000)</TT>) – stav TIMED_WAITING.
+		</UL>
+	<LI><SPAN class=zlute>Mrtvé vlákno</SPAN> &ndash; vlákno, jehož metoda <TT>run()</TT> skončila.
+	</UL>
+</UL>
+
+<HR>
+<DIV class="nadpis3">Rozhraní<TT> Runnable</TT></DIV>
+<UL>
+<LI>Implementací tohoto rozhraní můžeme zařídit, aby výhody vlákna mohla využívat i třída, která vznikla děděním od jiné třídy než<TT> Thread </TT>
+	nebo jejího dědice.
+<LI>Rozhraní<TT> Runnable </TT>obsahuje pouze jednu metodu &ndash;<TT> run()</TT>, kterou musíme implementovat.
+<LI>Vlákno pak vytvoříme jako instanci třídy<TT> Thread</TT>, kdy parametrem konstruktoru bude odkaz na instanci třídy implementující<TT>
+	Runnable</TT>.
+<LI>Příklad<BR>
+<PRE>
+class VlaknoNedediThread implements Runnable {
+  public void run() {
+    // kód vlákna
+  }
+}
+
+class ThreadUser {
+  public static void main(String args[]) {
+    Thread t = new Thread(new VlaknoNedediThread());
+    t.start();
+  }
+} 
+</PRE>
+</UL>
+
+<HR>
+<P>Příklad: Spolupráce dvou vláken: první vlákno vypíše na std. výstup slovo START, pak spustí druhé vlákno a po jeho skončení vypíše STOP. Druhé vlákno vypíše v třísekundových intervalech čísla 1, 2 a 3.</P>
+<PRE>
+public class Vlakno123 implements Runnable {
+    @Override
+    public void run() {
+        for (int i = 1; i <= 3; i++) {
+            try {
+                Thread.sleep(3000);
+            } catch (InterruptedException e) {
+                System.out.println("Jsem vzhuru!");
+            }
+            System.out.println(i);
+        }
+    }
+}
+
+
+public class StartStop extends Thread {
+
+    Thread vlakno123;
+
+    public StartStop(Runnable vlakno123) {
+        this.vlakno123 = new Thread(vlakno123);
+    }
+
+    @Override
+    public void run() {
+        System.out.println("START");
+        vlakno123.start();
+        try {
+            vlakno123.join();
+        } catch (InterruptedException ex) {
+            System.out.println("Čekání na dokončení vlákna 123 přerušeno.");
+        }
+        System.out.println("STOP");
+    }
+
+    public static void main(String[] args) {
+        Vlakno123 v123 = new Vlakno123();
+        new StartStop(v123).start();
+    }
+}
+</PRE>
+
+<HR>
+<DIV class="nadpis3">Metoda<TT> void interrupt()</TT></DIV>
+<UL>
+<LI>Metodou<TT> interrupt() </TT>oznamujeme vláknu, že by mělo přerušit vykonávání své běžné činnosti a udělat něco jiného. Je na programátorovi, aby rozhodl, jak bude vlákno reagovat na přerušení, 
+	častou reakcí je např. ukončení činnosti vlákna (tzn. metody<TT> run()</TT>).
+<LI>Typické důvody a účely pro přerušení běhu vlákna jsou následující:
+    <UL>
+    <LI><B>Bezpečné ukončení vlákna:</B> Metoda<TT> interrupt() </TT>umožňuje přerušit vlákno způsobem, který je bezpečnější než jiné metody ukončování, jako je zastaralá metoda<TT> stop()</TT>. Použitím přerušení můžeme vlákno 
+    požádat o ukončení bez nuceného zásahu do jeho stavu. Vlákno si pak může v rámci svých běžných kontrol vyřídit potřebné ukončovací úkoly (např. uvolnění zdrojů).
+    <LI><B>Odblokování vlákna čekajícího na operaci:</B> Pokud vlákno čeká na vstupně-výstupní operaci, časový limit nebo zámek (například voláním<TT> sleep()</TT> nebo čekáním na I/O), metoda<TT> interrupt() </TT>může 
+    vlákno probudit tím, že vyvolá výjimku<TT> InterruptedException</TT>.
+    <LI><B>Omezení nekonečných smyček:</B> Přerušení je efektivní způsob, jak dostat vlákno ven z dlouhé nebo potenciálně nekonečné smyčky, pokud vlákno pravidelně kontroluje stav přerušení. Programátorům to umožňuje lépe spravovat běh 
+    programu, aniž by vlákno pokračovalo v běhu nekonečně dlouho.
+    </UL>
+<LI>Použití metody<TT> interrupt() </TT>je tedy důležitým nástrojem pro správu běhu vláken, kdy aplikace potřebuje dynamicky řídit jejich chování na základě aktuálních podmínek nebo uživatelských požadavků.
+
+<LI>Ukázka použití:
+<PRE>
+class Vlakno extends Thread {
+    @Override
+    public void run() {
+        while (!Thread.currentThread().isInterrupted()) {
+            System.out.println("Vlákno pracuje...");
+
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                System.out.println("Vlákno bylo přerušeno.");
+                break;
+            }
+        }
+
+        System.out.println("Vlákno končí.");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Vlakno t = new Vlakno();
+        t.start();
+        Thread.sleep(2000);
+        t.interrupt();
+    }
+}
+</PRE>
+
+</UL>
+
+<HR>
+<DIV class="nadpis3">Priorita vlákna</DIV>
+<UL>
+<LI>Každé vlákno má prioritu, podle které je mu předáváno řízení (tj. poskytovány systémové prostředky). To znamená, že pokud jsou běhuschopná 
+	dvě vlákna, bude vždy předáno řízení vláknu s&nbsp;vyšší prioritou.
+<LI>Priorita vlákna se dá zjistit metodou<TT> int getPriority() </TT>a nastavit metodou<TT> void setPriority(int newPriority)</TT>.
+	Změnit prioritu vlákna lze před i po jeho spuštění metodou<TT> start()</TT>.
+<LI>Nejnižší priorita má hodnotu<TT> MIN_PRIORITY</TT>, nejvyšší<TT> MAX_PRIORITY</TT>, normální je<TT> NORM_PRIORITY</TT>, což je 
+	priorita standardně přidělená nově vznikajícím vláknům. Lze použít i čísla v rozsahu od 1 do 10, přičemž platí:
+	<UL>
+	<LI><TT>MIN_PRIORITY = 1</TT>,
+	<LI><TT>NORM_PRIORITY = 5</TT>,
+	<LI><TT>MAX_PRIORITY = 10</TT>.
+	</UL>
+</UL>
+
+
+<HR>
+<DIV class="nadpis3">Vlákna typu démon</DIV>
+<UL>
+  <LI>Pokud program používá běžná vlákna, nemůže skončit dříve, než ukončí všechna vlákna (tzn. jejich metody <TT>run()</TT>).
+  <LI>Někdy však vlákno slouží pouze k&nbsp;obsluze určitých požadavků a jeho existence po skončení ostatních vláken je nepotřebná.
+  <LI>Pokud vlákno označíme jako démona, program skončí bez ohledu na to, zda již vlákno doběhlo či nikoliv.
+  <LI>Označení za démona se provádí metodou<TT> void setDaemon(boolean) </TT>s&nbsp;parametrem<TT> true </TT>(před startem vlákna).
+  <LI>Metodou <TT>boolean isDaemon()</TT> lze zjistit, zda je vlákno typu démon.
+</UL>
+
+
+<HR>
+<DIV class="nadpis3">Monitor, synchronizace</DIV>
+<UL>
+<LI>Problém konzistence sdílených dat vláken:
+	<UL>
+	<LI>Vlákna jednoho procesu sdílí paměť a soubory, a tudíž mohou mezi sebou komunikovat, aniž by k tomu potřebovaly služby jádra operačního systému.
+	<LI>Vlákna jedné aplikace se proto musí mezi sebou synchronizovat, aby se zachovala konzistentnost zpracovávaných dat.
+	</UL>
+<LI>Příklad:<BR>
+<PRE>
+public void setData(int x, int y) {
+  this.x = x;
+  this.y = y;
+}
+
+public int[] getData() {
+  return new int[]{x, y};
+} 	
+</PRE>
+<LI>Pokud jedno vlákno bude volat metodu<TT> setData </TT>a druhé vlákno metodu<TT> getData</TT>, mohlo by se stát, že prvnímu vláknu bude mezi 
+	dvěma příkazy metody<TT> setData </TT> odebráno řízení a druhé vlákno pak přečte nekonzistentní dvojici čísel (jedno staré + jedno nové).
+<LI>Tomu lze předejít použitím <SPAN style="color:#FFFF00">monitoru</SPAN>.
+<LI>Monitor je synchronizační prvek, které se používá pro řízení přístupu ke sdíleným prostředkům.
+<LI>Monitor se skládá z dat, ke kterým je potřeba řídit přístup, a množiny funkcí, které nad těmito daty operují.
+<LI>V Javě má každý objekt automaticky přiřazen svůj monitor. Funkce, které patří do monitoru, jsou označeny pomocí klíčového 
+	slova<TT> synchronized</TT>. Možnosti použití tohoto klíčového slova jsou následující:
+	<UL>
+	<LI>Pokud je tímto klíčovým slovem označena metoda, je zahrnuta do monitoru každé instance své třídy.
+	<LI>Pomocí bloku<TT> synchronized(obj) {...} </TT>lze označit část metody, která bude patřit do monitoru objektu<TT> obj</TT>.
+	</UL>
+<LI>Příklad synchronizovaných metod:<BR>
+<PRE>
+public synchronized void setData(int x, int y) {
+  this.x = x;
+  this.y = y;
+}
+
+public synchronized int[] getData() {
+  return new int[]{x, y};
+} 	
+</PRE>
+<HR>
+<LI>Záludnější příklad: máme objekt s čítačem:
+<PRE>
+public class Counter {
+    private int count = 0;
+
+    public void increment() {
+        count++;
+    }
+
+    public int getCount() {
+        return count;
+    }
+}
+</PRE>
+<LI>K tomuto objektu dáme přístup dvěma vláknům, která spustíme současně. Každé vlákno zavolá metodu <TT>increment()</TT> například 100&nbsp;000&times;.
+<LI>Očekávali bychom výsledek 200 000. Ve skutečnosti však můžeme dostat nižší hodnotu. Proč?
+<LI>Protože operace <TT>count++</TT> není atomická. Zjednodušeně se skládá ze tří kroků:
+    <OL>
+    <LI>Načtení aktuální hodnoty.
+    <LI>Zvýšení hodnoty o jedna.
+    <LI>Zápis nové hodnoty.
+    </OL>
+<LI>Pokud se operace dvou vláken časově překryjí, může dojít ke ztrátě některých přírůstků.
+<LI>Řešení:
+<PRE>
+public synchronized void increment() {
+    count++;
+}
+</PRE> 
+<HR>
+<LI>POZOR! Synchronizace může způsobit <A href="http://cs.wikipedia.org/wiki/Deadlock" target="_blank">uváznutí (deadlock)</A>. Jde o situaci, kdy dvě 
+    nebo více vláken čekají na uvolnění prostředků, které drží jiná vlákna, a žádné z nich nemůže pokračovat.
+<LI>Podrobněji o vláknech i&nbsp;synchronizaci <A href="https://www.vrstevnice.com/akce/grandaction/vskola/7statnice/otazky/otazkaSTM31_36PJV.pdf" target="_blank">ZDE</A>.
+</UL>
+
+<HR>
+<DIV class="nadpis3">Rozhraní <tt>ExecutorService</tt> a <tt>Executor</tt></DIV>
+<UL>
+    <LI>Dosud jsme vytvářeli každé vlákno samostatně:
+    <PRE>
+Thread t1 = new Thread(task1);
+Thread t2 = new Thread(task2);
+Thread t3 = new Thread(task3);
+    </PRE>
+    <LI>To je poměrně nepraktické, pokud máme větší množství úloh.
+    <LI>Řešením je oddělit:
+        <UL>
+        <LI><b>co</b> se má vykonat (úloha),
+        <LI>od toho, <b>jak a kdy</b> se úloha vykoná.
+        </UL>
+    <LI>K tomu slouží rozhraní <tt>Executor</tt> a <tt>ExecutorService</tt> z balíku <tt>java.util.concurrent</tt>. Rozhraní <tt>Executor</tt> představuje službu, které 
+        předáváme úlohy k vykonání. V moderních aplikacích se místo přímého vytváření vláken obvykle používají implementace rozhraní <tt>ExecutorService</tt>, které efektivně 
+        spravují skupinu vláken (thread pool). Ukázka použití:
+<PRE>
+ExecutorService executor =
+    Executors.newFixedThreadPool(3);
+
+executor.execute(() -> {
+    System.out.println("Provádím úlohu 1");
+});
+
+executor.execute(() -> {
+    System.out.println("Provádím úlohu 2");
+});
+
+executor.execute(() -> {
+    System.out.println("Provádím úlohu 3");
+});
+
+executor.shutdown();
+</PRE>
+    <LI><TT>execute()</TT> předá úlohu executorovi.
+    <LI>Executor rozhodne, které vlákno úlohu vykoná.
+    <LI><tt>shutdown()</tt> zakáže přijímání dalších úloh, ale již zadané úlohy nechá dokončit.
+    <hr>
+    <LI>K vytvoření objektu <TT>ExecutorService</TT> používáme statické metody třídy <TT>Executors</TT>:
+    <ul>
+        <li><tt>newFixedThreadPool(n)</tt> – vrací pool s pevným počtem vláken. Executor vytvoří nejvýše <i>n</i> pracovních vláken. Když mu pošleme 100 úloh, 4 úlohy se rozběhnou hned
+            a 96 úloh čeká ve frontě. Používáme na výpočetně náročnější úlohy proto, že počet procesorových jader je omezený. Na procesoru s 12 jádry obvykle nemá smysl současně 
+            provozovat stovky výpočetně náročných vláken.
+        <li><tt>newCachedThreadPool()</tt> – vrací pool, který dynamicky vytváří a opětovně využívá vlákna. Tento executor nemá pevný počet vláken. Pokud žádné volné vlákno 
+            není, vytvoří nové.
+        <li><tt>newSingleThreadExecutor()</tt> – vrací Executor s jediným pracovním vláknem. Existuje právě jedno pracovní vlákno, úlohy se vykonávají postupně.
+        <li><tt>newVirtualThreadPerTaskExecutor()</tt> – dnes asi nejzajímavější varianta. Každá úloha dostane své vlastní <b>virtuální vlákno</b>. 
+                Běžné (platform) vlákno odpovídá skutečnému vláknu operačního systému. Mohou jich být spuštěny stovky až tisíce, ale rozhodně ne stovky tisíc. 
+                Oproti tomu virtuální vlákno je lehké vlákno spravované JVM, kterého mohou existovat statisíce až miliony a které je ideální pro úlohy často čekající na I/O operace.
+                Metoda <tt>newVirtualThreadPerTaskExecutor()</tt> je dostupná od Javy verze 21 (r. 2023).
+    </ul>
+</UL>
+
+
+<hr>
+<div class="nadpis3">Získání výsledku úlohy – <tt>Callable</tt> a <tt>Future</tt></div>
+
+<ul>
+<li>Rozhraní <tt>Runnable</tt> neumožňuje vrátit výsledek. Pokud potřebujeme, aby úloha něco vypočítala a vrátila výsledek, můžeme použít <tt>Callable</tt>.
+<pre>
+Callable&lt;Integer&gt; task = () -> {
+    return 10 + 20;
+};
+
+Future&lt;Integer&gt; future = executor.submit(task);
+
+Integer result = future.get();
+</pre>
+    <ul>
+    <li><tt>Callable</tt> je podobné jako <tt>Runnable</tt>, ale může vracet hodnotu a vyhazovat kontrolované výjimky.
+    <li><tt>submit()</tt> předá úlohu executorovi a vrátí objekt <tt>Future</tt>.
+    <li><tt>Future</tt> reprezentuje budoucí výsledek úlohy.
+    <li><tt>get()</tt> získá výsledek. Pokud ještě není k dispozici, čeká na dokončení úlohy.
+    </ul>
+</ul>
+
+
+<div class="nadpis3">CompletableFuture</div>
+
+<ul>
+<li><tt>CompletableFuture</tt> je třída, která reprezentuje výsledek asynchronně vykonávané operace.
+<li>Oproti <tt>Future</tt> umožňuje:
+    <ul>
+    <li>definovat, co se má stát po dokončení úlohy,
+    <li>navazovat více asynchronních operací,
+    <li>kombinovat výsledky různých úloh,
+    <li>zpracovávat případné chyby.
+    </ul>
+<li>Příklad:
+<pre>
+CompletableFuture&lt;Integer&gt; future =
+    CompletableFuture.supplyAsync(() -> {
+        return 10 + 20;
+    });
+
+Integer result = future.join();
+
+System.out.println(result);
+</pre>    
+    <ul>
+    <li><tt>supplyAsync()</tt> spustí úlohu asynchronně.
+    <li>Výsledkem je objekt <tt>CompletableFuture</tt>.
+    <li><tt>join()</tt> počká na dokončení úlohy a vrátí výsledek.    
+    </ul>
+</ul>
+
+<div class="nadpis4">Navazování operací – <tt>thenApply()</tt></div>
+
+<ul>
+<li>
+<pre>
+CompletableFuture&lt;Integer&gt; future =
+    CompletableFuture.supplyAsync(() -> 10 + 20)
+        .thenApply(result -> result * 2);
+
+System.out.println(future.join());
+</pre>
+    <ul>
+    <li>První operace vypočítá hodnotu 30.
+    <li><tt>thenApply()</tt> definuje další operaci, která se provede po dokončení předchozí.
+    <li>Výsledek první operace se předá jako parametr lambda výrazu.
+    <li>Výsledkem je opět <tt>CompletableFuture</tt>.
+    </ul>
+<li>Kromě metody <tt>thenApply()</tt>, která zpracuje výsledek předchozí úlohy a vytvoří nový výsledek, je možné použít i jiné metody, např.
+    <ul>
+    <li><tt>thenAccept()</tt> – zpracování výsledku bez vrácení nové hodnoty.
+    <li><tt>thenCompose()</tt> – navázání další asynchronní operace, která sama vrací <tt>CompletableFuture</tt>.
+    </ul>
+</ul>
+
+<HR><HR>
+
+<DIV id="theEnd">The End</DIV>
+</BODY>
+</HTML>

@@ -1,0 +1,1085 @@
+<!doctype HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN"> 
+<HTML>
+<HEAD>
+  <META HTTP-EQUIV="Content-type" CONTENT="text/html; charset=windows-1250">
+  <TITLE>PJJ - přednáška 2</TITLE>
+  <link rel="stylesheet" type="text/css" href="styly.css">
+  <link rel="stylesheet" type="text/css" href="print.css" media="print">
+</HEAD>
+<BODY>
+<div class="nadpis1">Programovací jazyk Java</div>
+<div class="nadpis2">2. přednáška</div>
+<HR>
+<div class="nadpis2b">Obsah</div>
+<UL>
+<li><a href="#dedicnost">Dědičnost</a></li>
+<li><a href="#modifikatory">Modifikátory přístupnosti tříd, proměnných a metod</a></li>
+<li><a href="#prekryvani">Překrývání</a>
+<li><a href="#finmet">Finální metody</a> a <a href="#fintri">finální třídy</a>
+<li><a href="#literaly">Zápisy literálů &ndash; znakových hodnot a řetězců</a></li>
+<li><a href="#pole">Pole jako referenční datový typ</a></li>
+<li><a href="#retezce">Neměnné řetězce – třída <tt>String</tt></a></li>
+<li><a href="#retezce2">Měnitelné řetězce – třídy<tt> StringBuffer </tt>a<tt> StringBuilder</tt></a></li>
+<li><a href="#promenne">Proměnné z pohledu místa deklarace</a></li>
+<li><a href="#boxing">Auto boxing/unboxing primitivních typů</a></li>
+<li><a href="#rozhrani">Rozhraní</a>
+<li><a href="#abstr">Abstraktní metody, abstraktní třídy</a>
+<li><a href="#instanceof">Operátor <tt>instanceof</tt></a>
+<li><a href="#polymo">Polymorfismus (mnohotvarost)</a>
+<li><a href="#vnitrni">Vnitřní třídy</a>
+	<ul>
+	<li><a href="#lokal">Lokální vnitřní třídy</a>
+	<li><a href="#anonym">Anonymní třídy</a>
+	</ul>
+
+<li><a href="#Enumerace">Enumerace (výčty)</a>
+	<ul>
+		<li><a href="#slozitejsi">Složitější definice výčtového typu</a>
+	</ul>
+</li>
+</UL>
+
+<hr>
+<div class="nadpis2b" id="dedicnost">Dědičnost</div>
+<ul>
+<li>Dědičnost představuje možnost přidat k&nbsp;<i>základní třídě</i> (též <i>bázové</i>, <i>rodičovské</i>, <i>supertřídě</i> nebo <i>rodiči</i>, 
+případně <i>předkovi</i>) další vlastnosti a vytvořit tak <i>odvozenou třídu</i> (<i>zděděnou třídu</i> nebo <i>potomka</i> či <i>dceřinou 
+třídu</i>). Odvozená třída bývá specializovanější, než základní. <li>Někdy není na první pohled jasné, zda použít dědičnost (tedy oddědit potomka 
+od rodiče), nebo pouze využít kompozici (tzn. použít ve třídě instance jiných tříd). <li>Zde je vhodné použít tzv „JE test“. Pokud se dá říci, že 
+nová třída JE současně původní třídou, pak je možné použít dědění. Pokud se však jako vhodnější jeví použití slova MÁ, je třeba použít kompozici.
+<li>Následující příklad ukazuje vytvoření třídy <tt>Zamestnanec</tt> s využítím tříd <tt>Datum</tt> a <tt>Osoba</tt>. Třída <tt>Osoba</tt> umí 
+evidovat jméno osoby. Třída <tt>Datum</tt> umí evidovat datum. U&nbsp;zaměstnance potřebujeme evidovat jméno, datum narození a datum nástupu do 
+zaměstnání.
+<li>JE test: <tt>Zamestnanec</tt> JE (také) <tt>Osoba</tt>, proto třídu <tt>Zamestnanec</tt> oddědíme od třídy <tt>Osoba</tt>.
+<tt>Zamestnanec</tt> však MÁ nějaké datum narození a nějaké datum nástupu, proto třídu <tt>Datum</tt> využijeme formou kompozice (použijeme její 
+instance).
+<pre>
+class Datum {
+
+  private int den, mesic, rok;
+
+  Datum(int den, int mesic, int rok) {
+    this.den = den;
+    this.mesic = mesic;
+    this.rok = rok;
+  }
+
+  Datum(Datum d) {
+    this(d.den, d.mesic, d.rok);
+  }
+
+  public String toString() {
+    StringBuffer b = new StringBuffer(100);
+    b.append(den).append(".").append(mesic).append(".").append(rok);
+    return b.toString();
+  }
+}
+
+class Osoba {
+
+  String jmeno;
+
+  Osoba(String jmeno) {
+    this.jmeno = new String(jmeno);
+  }
+
+  public String toString() {
+    return jmeno;
+  }
+}
+
+class Zamestnanec extends Osoba{
+
+  Datum narozeni, nastup;
+
+  Zamestnanec(String jmeno, Datum narozeni, Datum nastup) {
+    super(jmeno);
+    this.narozeni = new Datum(narozeni);
+    this.nastup = new Datum(nastup);
+  }
+
+  public String toString() {
+    StringBuffer b = new StringBuffer(200);
+    b.append(jmeno).append(", narozen: ").append(narozeni.toString());
+    b.append("\nnastoupil: ").append(nastup.toString());
+    return b.toString();
+  }
+}
+</pre>
+<li>Je bezpečné používat dědičnost v rámci nějakého balíčku, kde je implementace podtříd a nadtříd pod kontrolou stejných programátorů.
+Jelikož je však dědičnost potenciálním zdrojem různých problémů, je doporučováno používat místo ní spíše kompozici. Viz např.
+	<a href="http://www.dredwerkz.cz/java_efektivne/JE_14.html" target="_blank">http://www.dredwerkz.cz/java_efektivne/JE_14.html</a> (v&nbsp;případě zobrazení v&nbsp;nesprávném kódování nutno v&nbsp;prohlížeči manuálně přepnout na UTF8).
+</ul>
+
+<HR>
+<div id="modifikatory" class="nadpis2b">Modifikátory přístupnosti třídy</div>
+<UL>
+<LI>Před klíčovým slovem<tt> class </tt>může být uveden identifikátor<tt> public</tt>. Ten označuje <em>veřejnou třídu</em>, která je 
+	přístupná i&nbsp;mimo svůj balík. Bez tohoto modifikátoru je třída přístupná pouze ve svém balíku.
+<LI>Veřejná třída musí být uložena v&nbsp;souboru stejného názvu (např.<tt> public class Student {...} </tt>v&nbsp;souboru<tt> Student.java</tt>)</li>
+</UL>
+
+<HR>
+<div class="nadpis2b">Modifikátory přístupnosti proměnných a metod</div>
+<UL>
+<LI>Java definuje čtyři stupně přístupu k&nbsp;metodám, které se nastavují pomocí modifikátorů v&nbsp;hlavičce metody:
+<ul>
+<LI><tt>public</tt> &ndash; přístupné odkudkoliv,
+<li><tt>protected</tt> &ndash; přístupné v&nbsp;rámci balíčku a potomků třídy (ty mohou být v&nbsp;jiných balíčcích),
+<LI>implicitní (bez modifikátoru) &ndash; přístupné v rámci balíčku,
+<LI><tt>private</tt> &ndash; viditelné pouze v&nbsp;rámci třídy.
+</ul>
+<li>Podrobněji <a href="http://download.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html" target="_blank">ZDE</a>.
+<li>V zájmu bezpečnosti a zapozdřenosti je vhodné postupovat od nejvyššího zapouzdření (<tt>private</tt>) a v&nbsp;případě potřeby „zviditelňovat“. Opačně totiž prakticky postupovat nelze (např. zapouzdřit již zveřejněnou metodu).
+<li>Veřejné proměnné by se neměly používat prakticky vůbec, výjimku tvoří veřejné konstanty.
+</UL>
+
+<hr>
+<div class="nadpis2b" id="prekryvani">Překrývání</div>
+<ul>
+<li>V podtřídě nelze přímo pracovat s proměnnými a metodami instance:
+	<ul>
+	<li>které jsou v rodičovské třídě deklarovány jako soukromé (<tt>private</tt>),
+	<li>pokud je rodič z&nbsp;jiného balíku a tyto proměnné a metody nejsou veřejné (<tt>public</tt>) nebo chráněné (<tt>protected</tt>),
+	<li>které mají v&nbsp;potomkovi stejné jméno (u metod i typy parametrů ve stejném pořadí) jako v&nbsp;rodičovské třídě. Tyto členské proměnné a metody
+	jsou předefinovány &ndash; hovoří se o <strong>zastínění (hiding)</strong> proměnných a <strong>překrytí (overriding)</strong> metod.
+	</ul>
+<li>Potomek překrývá metodu předka tehdy, pokud definuje metodu se stejnou hlavičkou a stejným návratovým typem nebo jeho podtypem.
+<li>POZOR! Při překrývání metod nelze omezit jejich přístupnost. Např. nelze<tt> public </tt>metodu překrýt metodou<tt> protected</tt>.
+<li>K překrytým metodám a zastíněným proměnným se lze v&nbsp;případě potřeby dostat pomocí klíčového slova<tt> super</tt>:<tt> super.metoda(...)</tt>, resp.<tt> super.promenna</tt>.
+<li>Překrytí metody se doporučuje explicitně vyznačit anotací <tt>@override</tt>. Kompilátor poté kontroluje, zda skutečně dochází k překrytí a ne k&nbsp;přetížení (v&nbsp;případě 
+	chybně zadaných typů parametrů) nebo dokonce k&nbsp;vytvoření zcela nové metody (při chybně zadaném názvu metody).
+
+<li>Ukázka:
+<pre>
+class Auto {}
+class OsobniAuto extends Auto {}
+
+class A {
+    Auto getAuto() {
+        return new Auto();
+    }
+}
+
+class B extends A {
+    @Override
+    OsobniAuto getAuto() {
+        return new OsobniAuto();
+    }
+}
+</pre>    
+    
+<li>Každý objekt v&nbsp;Javě je potomkem objektu <tt>Object</tt> &rarr; je běžnou technikou překrývat následující metody zděděné ze třídy <tt>Object</tt>:
+	<ul>
+	<li><pre>String toString()</pre>
+    <li><pre>boolean equals(Object obj)</pre>
+	<li><pre>int hashCode()</pre>
+	</ul>
+</ul>
+
+<hr>
+<div class="nadpis2b" id="finmet">Finální metody</div>
+<ul>
+<li>Pokud z&nbsp;jakéhokoliv důvodu chceme znemožnit <strong>překrytí</strong> nějaké metody v&nbsp;případných podtřídách,
+	označíme ji jako <strong>finální</strong>. Použijeme klíčové slovo<tt> final </tt>v&nbsp;deklaraci hlavičky metody.
+<li>Příklad:<tt> public final int getI() {return i;}</tt>
+<li>Poznámka: Označení metody jako finální zabrání jejímu překrytí, ne však přetížení!
+</ul>
+
+<hr>
+<div class="nadpis2b" id="fintri">Finální třídy</div>
+<ul>
+<li>Finální třída (<tt>final</tt>) je třída, ze které nelze vytvořit podtřídu (nelze ji dědit).
+<li><tt>public final class X {...}</tt>
+<li><tt>public class Y extends X {...}</tt> – NELZE <i>(Cannot inherit from final class 'X'.)</i>
+</ul>
+
+<hr>
+<div id="literaly" class="nadpis2b">Zápisy literálů &ndash; znakových hodnot a řetězců</div>
+<ul>
+	<li><tt>String kůň = "kůň";</tt></li>
+	<li><tt>char start = 's';</tt></li>
+	<li><tt>char znakTretiOdmocnina = '\u221B';</tt> // proměnná obsahuje znak <tt>&#x221B;</tt>.</li>
+	<li><tt>String tretiOdmocninaZ5 = "\u221B5";</tt> // proměnná obsahuje řetězec <tt>&#x221B;5</tt>.</li>
+</ul>
+<hr>
+
+<div class="nadpis2b" id="pole">Pole jako referenční datový typ</div>
+<ul>
+<li>Java obsahuje dva neprimitivní datové typy: <span class="zlute">pole</span> a <span class="zlute">objekty</span>. Proměnné těchto typů 
+	jsou označovány jako <em>referenční</em>.
+<li>Referenční proměnné typu pole nebo objekt po své deklaraci nereprezentují žádná data. Jak pole, tak 
+  objekty vznikají dynamicky pomocí speciálního příkazu a zanikají, jakmile na ně neexistuje žádný odkaz.
+<li>Poznámky:
+	<ul>
+	<li>Pro konkrétní hodnotu referenční proměnné používáme název <span class="zlute">odkaz</span>.
+	<li>Hodnota neplatného (neexistujícího) odkazu je hodnota konstanty<tt> null</tt>.
+	</ul>
+</ul>
+
+<hr>
+<div class="nadpis3">Deklarace pole</div>
+<ul>
+<li>Skládá se ze dvou částí: z&nbsp;typu pole a jména proměnné.
+<li>Při deklaraci se neudává velikost pole. Pole jsou totiž alokována dynamicky, takže velikost pole se určuje až při žádosti o&nbsp;jeho vytvoření.
+<li>Příklad deklarace referenční proměnné pole typu<tt> int</tt>:
+	<pre>
+	int[] poleInt;
+	</pre>
+<li>Protože deklarace nepřiděluje paměť, je třeba ji před prvním použitím pole přiřadit pomocí operátoru<tt> new</tt>:
+	<pre>
+	poleInt = new int[20];
+	</pre>
+
+<li>Přidělení paměti je však možné již při deklaraci:<br>
+	<tt>
+	int[] poleInt = new int[20];
+	</tt>
+</ul>
+
+<hr>
+<div class="nadpis3">Délka pole, průchod polem</div>
+<ul>
+<li>Délku pole zadanou při jeho vytvoření není nutné si pamatovat. Můžeme ji kdykoliv zjistit pomocí proměnné<tt> length</tt>. Tuto konstantu 
+	vlastní automaticky každé pole.
+<li>K&nbsp;prvkům pole se přistupuje běžným způsobem (přes hranatou závorku a index prvku). Počáteční prvek má vždy index 0.
+<li>Průchod polem pomocí proměnné<tt> length</tt>:
+<pre>
+for (int i = 0; i &lt; poleInt.length; i++) {
+   poleInt[i] = i + 1;
+}
+</pre>
+<li>Můžeme použít i&nbsp;zjednodušenou verzi cyklu pro práci s&nbsp;kolekcemi, známou jako <em>foreach</em>. Ten projede všechny prvky v&nbsp;poli a jeho délku si zjistí sám. Jeho syntaxe je následující:
+<pre>
+for (int i: poleInt) {
+   System.out.print(i + "  ");
+}
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Inicializované pole</div>
+<ul>
+<li>Pole nemusíme vytvářet jen pomocí<tt> new</tt>. Pokud potřebujeme mít pole naplněné určitými hodnotami, můžeme pole vytvořit pomocí 
+	statického inicializátoru.<br>Příklad:<br>
+<tt>	
+int[] prvocisla = {2, 3, 5, 7, 11};
+</tt>
+<li>Konstanta<tt> length </tt>v&nbsp;tomto případě vrací hodnotu 5, prvky pole jsou indexovány čísly 0 až 4.
+<li>Hodnoty jednotlivých prvků pole lze dále měnit, nelze však pole rozšiřovat o&nbsp;další prvky.
+</ul>
+
+<hr>
+<div class="nadpis3">Dvourozměrné pole</div>
+<ul>
+<li>Příklad deklarace:<br>
+	<tt>	
+	int[][] a = new int[5][4];
+	</tt>
+<li>Počet řádků (zde 5) získáme pomocí<tt> a.length</tt>, počet sloupců (zde 4) <tt>i</tt>-tého řádku pomocí<tt> a[i].length</tt>.
+<li>Každý řádek může mít jiný počet prvků (sloupců).
+</ul>
+
+<hr>
+<div class="nadpis3">Dvourozměrné pole s různou délkou řádků</div>
+<ul>
+<li>Příklad:
+<pre>
+public class Pole5 {<br>
+  public static void main(String[] args) {
+
+    int[][] a = new int[4][];
+
+    for (int i = 0;  i &lt; a.length;  i++) {
+      a[i] = new int[i + 1];
+      for (int j = 0; j &lt; a[i].length; j++) {
+        a[i][j] = i * 10 + j;
+        System.out.print(a[i][j] + "  ");
+      }
+      System.out.println();
+    }
+  }
+}
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Inicializace dvourozměrného pole</div>
+<ul>
+<li>I vícerozměrné pole lze vytvořit pomocí statického inicializátoru:<br><br>
+	<tt>
+	int[][] b = {{ 1,  2,  3},{11, 12, 13},{21, 22, 23}};<br>
+	int[][] c = {{ 1,  2,  3},{11, 12},{21}};<br>
+	</tt>
+</ul>
+
+<hr>
+<div class="nadpis3">Troj- a vícerozměrná pole</div>
+<ul>
+<li>Vytvářejí se analogicky. V případě, že se pole vytváří postupně, nelze přeskakovat rozměry:<br><br>
+	<tt>
+	int[][][] d = new int[5][5][5];	// OK<br>
+	int[][][] e = new int[5][5][];<br>
+	e[0][1] = new int[8];			// OK<br>
+	<br>
+	int[][][] f = new int[5][][5];	// chyba<br>
+	f[0][][1] = new int[8];		// chyba<br>
+	</tt>
+</ul>
+
+<hr>
+<div class="nadpis2b" id="retezce">Neměnné řetězce – třída <tt>String</tt></div>
+<ul>
+<li>Řetězec je v Javě samostatný objekt, instance třídy<tt> String </tt>(přesněji <tt>java.lang.String</tt>)
+<li>Tvoříme-li řetězec přímo ze znaků, nemusíme používat klíčové slovo<tt> new</tt>:<br>
+	<tt>String s = "Brno";</tt>
+<li>Řetězce vytvořené jako instance třídy<tt> String </tt>jsou konstantní, to znamená, že je nelze měnit.
+<li>Lze sice do proměnné typu<tt> String </tt>opakovaně přiřazovat řetězce znaků, vždy ale na pozadí dojde k&nbsp;vytvoření nového objektu
+	a zániku starého, což je časově (a potenciálně i paměťově) náročnější.
+<li>Potřebujeme-li obsah řetězce průběžně měnit, je lepší vytvořit objekt typu<tt> StringBuffer </tt>nebo<tt> StringBuilder </tt>(viz níže).
+<li>Práce s typem <tt>String</tt> je rychlejší a paměťově úspornější, takže bychom ho měli používat všude tam,
+	kde nebude docházet ke změně řetězce.
+<li>Příklad: co vypíše následující program?
+	<pre>
+public static void main(String[] args) {
+  String r = "A";
+  String s = r;
+  r = "B";
+  System.out.println(s);
+}
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Vytvoření řetězce</div>
+<ul>
+<li>Při volání konstruktoru objektu<tt> String </tt>můžeme použít tyto typy skutečných parametrů: pole bytů (<tt>byte[]</tt>),
+pole znaků (<tt>char[]</tt>), <tt>String</tt>, <tt>StringBuffer</tt> a <tt>StringBuilder</tt>.
+<li>Příklad:
+<pre>
+public class Retez1 {
+  public static void main(String[] args) {
+    String s1, s2, s3, s4, s5;
+    char[] znaky = {'E', 'v', 'a'};
+    byte[] bajty = {(byte)'J', (byte)'a', (byte)'n', (byte)'a'};
+    StringBuffer buf = new StringBuffer("dobry den");
+    s1 = new String("Betalne retezec");
+    System.out.println("s1: " + s1); // Vypíše "s1: Betalne retezec"
+    s2 = new String(s1);
+    System.out.println("s2: " + s2); // Vypíše "s2: Betalne retezec"
+    s3 = new String(znaky);
+    System.out.println("s3: " + s3); // Vypíše "s3: Eva"
+    s4 = new String(bajty);
+    System.out.println("s4: " + s4); // Vypíše "s4: Jana"
+    s5 = new String(buf);
+    System.out.println("s5: " + s5); // Vypíše "s5: dobry den"
+    System.out.println("Delka s5 = " + s5.length()); // Vypise Delka s5 = 9
+  }
+}</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Inicializované pole řetězců</div>
+<pre>
+public class Retez2 {
+  public static void main(String[] args) {
+    String[] pole = {"Dana", "Eva", "Martina"};
+    for (int i = 0;  i &lt; pole.length;  i++)
+      System.out.println(pole[i]);
+  }
+}
+</pre>
+
+<hr>
+<div class="nadpis3">Práce s řetězci <tt>String</tt></div>
+<div class="nadpis4">Porovnání dvou řetězců</div>
+<ul>
+<li><tt>int compareTo(String str)</tt> – porovná dva řetězce
+<li><tt>int compareToIgnoreCase(String str)</tt> – porovná dva řetězce, přičemž nerozlišuje malá a velká písmena
+
+<li><tt>s1.compareTo(s2) </tt>vrací záporné číslo, pokud<tt> s1 </tt>předchází<tt> s2 </tt>v lexikografickém pořadí, 
+nulu při shodě a kladné číslo, pokud<tt> s1 </tt>následuje za<tt> s2</tt>.
+
+<li>Příklad:<tt>
+<br>String s1 = new String("ahoj");
+<br>String s2 = new String("ahoi");
+<br>String s3 = new String("AHOJ");
+<br>System.out.println(s1.compareTo(s2)); // vypíše 1
+<br>System.out.println(s2.compareTo(s1)); // vypíše -1
+<br>System.out.println(s1.compareToIgnoreCase(s3)); // vypíše 0
+</tt>
+
+<li><tt>boolean equals(Object obj)</tt> – zjistí, zda jsou řetězce shodné
+<li><tt>boolean equalsIgnoreCase(String str)</tt> – totéž bez ohledu na malá a velká písmena
+<li>Tyto metody vrací <tt>true</tt> v případě shody řetězců a <tt>false</tt> v případě neshody
+</ul>
+<div class="nadpis4">Převod na malá či velká písmena</div>
+<ul>
+<li>Metody <tt>String toLowerCase()</tt> a <tt>String toUpperCase()</tt>, obě vrací <tt>String</tt>
+</ul>
+<div class="nadpis4">Spojení řetězců</div>
+<ul>
+<li>Buď operátorem <tt>+</tt> nebo metodou <tt>String concat(String str)</tt>
+</ul>
+<div class="nadpis4">Náhrada všech znaků v řetězci</div>
+<ul>
+<li>Metoda <tt>String replace(char nahrazovany, char nahrazujici)</tt>, resp. <tt>String replace(CharSequence target, CharSequence replacement)</tt>.
+<li>Příklad:
+<pre>
+public class Nahrada {
+  public static void main(String[] args) {
+    String s2, s1 = "cacao";
+    s2 = s1.replace('c', 'k');
+    System.out.println(s1);  // "cacao"
+    System.out.println(s2);  // "kakao"
+  }
+}
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Práce s částí řetězce</div>
+<div class="nadpis4">Získání části řetězce</div>
+<ul>
+<li>Znaky v řetězci jsou očíslovány od nuly.
+<li>Metoda <tt>String substring(int beginIndex)</tt> vrací podřetězec od znaku s indexem <tt>beginIndex</tt> do konce řetězce.
+<li>Metoda <tt>String substring(int beginIndex,  int endIndex)</tt> vrací podřetězec od znaku s indexem <tt>beginIndex</tt> do znaku <span style="text-decoration:underline">před</span>
+znakem s&nbsp;indexem<tt> endIndex</tt>.
+</ul>
+
+<hr>
+<div class="nadpis4">Práce se začátkem a koncem řetězce</div>
+<ul>
+<li>Je možné snadno otestovat, jestli řetězec začíná nebo končí určitým podřetězcem.
+<li>Metoda <tt>boolean startsWith(String prefix)</tt> vrací hodnotu <tt>true</tt>, pokud řetězec začíná podřetězcem <tt>prefix</tt>.
+<li>Metoda <tt>boolean endsWith(String suffix)</tt> vrací hodnotu <tt>true</tt>, pokud řetězec končí podřetězcem <tt>suffix</tt>.
+</ul>
+
+<div class="nadpis4">Oříznutí bílých znaků na okrajích</div>
+<ul>
+<li>Metoda <tt>String trim()</tt> odebere všechny případné mezery, tabulátory a znaky konce řádku na začátku i&nbsp;na konci řetězce.
+</ul>
+
+<hr>
+<div class="nadpis3">Práce s jednotlivými znaky řetězce</div>
+<div class="nadpis4">Získání znaku</div>
+<ul>
+<li>Metoda <tt>char charAt(int index)</tt> vrací znak s indexem <tt>index</tt>.
+</ul>
+<div class="nadpis4">Hledání znaku</div>
+<ul>
+<li>Metoda <tt>int indexOf(char c)</tt> vrací index prvního výskytu znaku <tt>c</tt> v řetězci. V případě nenalezení znaku
+v řetězci vrací hodnotu <tt>-1</tt> (to platí i pro další vyhledávací metody).
+<li>Metoda <tt>int indexOf(char c, int fromIndex)</tt> hledá od znaku s indexem <tt>fromIndex</tt>.
+<li>Metoda <tt>int lastIndexOf(char c)</tt> vrací index posledního výskytu znaku <tt>c</tt> v řetězci.
+<li>Metoda <tt>int lastIndexOf(char c, int fromIndex)</tt> hledá opět odzadu, tentokrát od znaku s indexem <tt>fromIndex</tt>.
+</ul>
+
+<hr>
+<div class="nadpis3">Konverze základních datových typů na řetězec</div>
+<ul>
+<li>Všechny základní datové typy (6 číselných, <tt>char</tt> a <tt>boolean</tt>) lze konvertovat na řetězec 
+	metodou <tt>static String valueOf(...)</tt>. Jak je patrné, jedná se o metodu třídy.
+<li>Stačí však také „zřetězit“ literál nebo proměnou s prázdným řetězcem.
+<li>Příklad:
+	<pre>
+int i = 14;
+double d = 3.1415927;
+String ri = String.valueOf(i);
+String rd = "" + d;
+	</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Konverze řetězce na základní datové typy</div>
+<ul>
+<li>Pro převod se používají metody tříd <tt>Boolean</tt>, <tt>Byte</tt>, <tt>Short</tt>, <tt>Integer</tt>, <tt>Long</tt>,
+	<tt>Float</tt> a <tt>Double</tt> z balíku <tt>java.lang</tt>. Všechny tyto třídy obsahují statickou metodu
+	<tt>valueOf(String s)</tt>, která vrací řetězec zkonvertovaný na objekt třídy příslušného datového typu. Tento objekt je pak 
+	možné používat namísto primitivního typu.
+<li>Příklad konverze:
+	<pre>
+double d = Double.valueOf("3.14").doubleValue(); //explicitní unboxing
+boolean b = Boolean.valueOf("true"); //auto-unboxing
+int i = Integer.valueOf("123"); //auto-unboxing
+	</pre>
+</ul>
+
+<hr>
+<div class="nadpis3" id="retezce2">Měnitelné řetězce – třídy<tt> StringBuffer </tt>a<tt> StringBuilder</tt></div>
+<ul>
+	<li>Obě třídy slouží k&nbsp;práci s proměnlivými řetězci. Rozdíl mezi nimi je v&nbsp;tom, že práce s&nbsp;objekty třídy<tt> StringBuilder </tt>
+		je sice rychlejší, avšak tyto objekty nejsou synchronizované (tzn. nevhodné pro současný přístup z&nbsp;několika vláken).
+	<li>Obě třídy mají stejné metody. K&nbsp;modifikaci uloženého řetězce slouží metody<tt> append</tt>,<tt> insert </tt>a<tt> replace</tt>.
+	<li>Více viz dokumentace Java API: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuffer.html" target="_blank">StringBuffer</a>,
+	<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html" target="_blank">StringBuilder</a>.
+</ul>
+
+<HR>
+<div class="nadpis2b" id="promenne">Proměnné z pohledu místa deklarace</div>
+<UL>
+<li>V Javě neexistují žádné „globální“ proměnné. Každá proměnná někomu patří, buď třídě (statická proměnná) nebo instanci.
+<li>Proměnné třídy deklarujeme ve třídě (mimo těla metod) s klíčovým slovem<tt> static</tt>.
+<li>Proměnné instance deklarujeme rovněž ve třídě (mimo těla metod).
+<li>Třetí možností je deklarace proměnné přímo v těle metody. Taková proměnná je viditelná pouze v&nbsp;této metodě. Pokud je deklarována 
+	v&nbsp;bloku, je její viditelnost omezena pouze na tento blok.
+<li>Proměnné tedy dělíme na
+	<ul>
+	<li>proměnné třídy (= statické),
+	<li>proměnné instance a
+	<li>lokální proměnné (metod nebo jejich podčástí – bloků).
+	</ul>
+<li>Příklad:
+<pre>
+public class Prom {
+
+    static int i = 5;
+    int j = 8;
+	
+    public static void tisk () {
+        System.out.println(i);
+        System.out.println(j); // Chyba při kompilaci: Z metody třídy nelze přímo přistupovat k proměnné instance.
+    }
+	
+    public static void main (String[] args) {
+        char i = 'a';
+        tisk(); // vytiskne 5
+        System.out.println(i + " " + Prom.i); // Vytiskne "a 5". Lokální proměnná <em>i</em> překryla proměnnou třídy stejného názvu, proto je k proměnné třídy nutno přistupovat přes název třídy.
+        for(int k = 0; k < 10; k++) {
+            System.out.println(k);
+            ...
+        }
+        System.out.println(k); // Chyba při kompilaci: Platnost proměnné <em>k</em> je omezena pouze na příkaz <em>for</em>.
+    }
+}
+</pre>
+</UL>
+
+
+
+<hr>
+<div class="nadpis2b" id="boxing">Auto boxing/unboxing primitivních typů</div>
+<ul>
+<li>Přítomnost primitivních typů v&nbsp;jinak objektové Javě vede k&nbsp;potřebě jejich objektových reprezentací. Těmi jsou například 
+	pro typ<tt> int </tt>třída<tt> Integer</tt>, pro<tt> boolean </tt>třída<tt> Boolean </tt>atd. Pro různé operace s&nbsp;nimi jsou někdy potřeba 
+	jejich primitivní formy a jindy zase objektové reprezentace.
+<li>Dříve bylo nutno převádět objektové typy na primitivní (tzv. unboxing) pomocí metody<tt> <i>typ</i>Value()</tt>, kde místo 
+	slova <tt><i>typ</i></tt> použijeme název odpovídajícího datového typu. Pro opačný převod &ndash; z&nbsp;primitivního na objektový typ
+	(tzv. boxing) &ndash; bylo třeba využít tovární metody <tt>valueOf</tt> příslušné třídy. Příklad:<br><br>
+	<tt>
+	Integer iObj = Integer.valueOf(8);<br>
+	int i = iObj.intValue();<br>
+	</tt>
+<li>Od verze 5.0 je v&nbsp;jazyku Java implementován tzv. auto-boxing a auto-unboxing, takže je možné primitivní a objektové číselné typy
+	libovolně zaměňovat. Příklad:<br><br>
+	<tt>
+	Integer iObj = 8;<br>
+	int i = iObj;
+	</tt>
+
+</ul>
+
+
+<hr>
+
+<div class="nadpis2b" id="rozhrani">Rozhraní</div>
+<ul>
+<li><b>1. význam:</b> Rozhraní je souhrn informací, kterými třída specifikuje, co by o&nbsp;ní okolí mělo vědět a&nbsp;jakým způsobem je možné s&nbsp;ní komunikovat. Jinými slovy: metody a proměnné přístupné z vnějšku třídy.
+<li><b>2. význam:</b> Programová konstrukce <tt>interface</tt>.
+<li>Programová konstrukce <tt>interface</tt> definuje soubor metod, které v&nbsp;něm ale nejsou implementovány, tj. v&nbsp;deklaraci je pouze hlavička metody, stejně jako je to u&nbsp;abstraktní metody.
+<li>Třída, která toto rozhraní <i>implementuje</i> (tj. jakoby dědí), musí implementovat (tj. jakoby překrýt) všechny jeho metody.
+<li>Rozhraní je vhodné používat jako datový typ formálních parametrů metod a při deklaraci proměnných. Potom všude tam, kde je uvedeno rozhraní jako datový typ, je očekávána instance jakékoliv třídy 
+	implementující toto rozhraní.
+<li>Dále lze název rozhraní použít jako datový typ proměnné a návratový typ metody.
+<li><b>Poznámka:</b> od Javy 8 mohou rozhraní obsahovat i výchozí (default) metody, které obsahující implementaci, ne jen hlavičku. Třída, která implementuje toto rozhraní, tak získá i&nbsp;tuto funkcionalitu – jedná se tak 
+	v&nbsp;podstatě o&nbsp;vícenásobnou dědičnost. – K defaultním metodám rozhraní se ještě vrátíme v jedné z příštích přednášek.
+</ul>
+
+<hr>
+<div class="nadpis3">Konstrukce rozhraní</div>
+<ul>
+<li>Zápis rozhraní se podobá zápisu třídy, např.
+<pre>
+public interface Info {
+  public void kdoJsem();
+}
+
+public interface Trojrozmerny {
+  public double getObjem();
+  public double getPovrch();
+}
+
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Implementace rozhraní</div>
+<ul>
+<li>Třída, která implementuje rozhraní, musí uvést jeho jméno v hlavičce za klíčovým slovem <tt>implements</tt>. Při implementaci více rozhraní se uvede jejich seznam oddělený čárkou.
+<li>Příklad:<br>
+<pre>
+public class Usecka implements Info {
+
+  int delka;
+
+  Usecka(int delka) { this.delka = delka; }
+
+  @Override
+  public void kdoJsem() {
+    System.out.println("Usecka");
+  }
+}
+
+public class Koule implements Info, Trojrozmerny {
+  
+  int polomer;
+  
+  Koule(int polomer) { this.polomer = polomer; }
+
+  @Override
+  public void kdoJsem() {
+    System.out.println("Koule");
+  }
+
+  @Override  
+  public double getObjem() {
+    return 4.0 / 3.0 * Math.PI * Math.pow(polomer, 3);
+  }
+
+  @Override
+  public double getPovrch() {
+    return 4 * Math.PI * Math.pow(polomer,2);
+  }
+}
+
+public class TestKoule {
+
+  public static void main(String[] args) {
+    Usecka u = new Usecka(5);
+    Koule  k = new Koule(3);
+    u.kdoJsem();
+    k.kdoJsem();
+    System.out.println("Objem koule: " + k.getObjem());
+    System.out.println("Povrch koule: " + k.getPovrch());
+  }
+}
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis3">Použití rozhraní</div>
+<ul>
+<li>Rozhraní implementujeme, když chceme třídě „vnutit“ zcela konkrétní metody. Typicky se jedná o případ, kdy potřebujeme metodě předat referenci na objekt, který 
+bude „umět“ nějaké věci. Napíšeme rychle rozhraní, formální parametr metody bude typu právě tohoto rozhraní a v metodě můžeme volat metody deklarované v rozhraní. 
+Při volání takové metody pak můžeme jako skutečný parametr použít instanci jakékoliv třídy, která implementuje dané příslušné rozhraní. Příklad:
+<pre>
+interface Zobrazitelny {
+    void zobraz(int x, int y);
+    void presun(int offsetX, int offsetY);
+    void zmiz();
+}
+
+class UkazkovaTrida {
+    void ukazkovaMetoda(Zobrazitelny o) {
+        o.zobraz(5, 8);
+        o.presun(3, 14);
+        o.zmiz();
+    }
+}
+</pre>
+</ul>
+
+
+<hr>
+<div class="nadpis2b" id="abstr">Abstraktní metody, abstraktní třídy</div>
+<ul>
+<li>Abstraktní metoda je tvořena pouze hlavičkou zakončenou středníkem. Nemá (zatím) implementaci. V hlavičce je třeba použít klíčové slovo <tt>abstract</tt>.</li> 
+<li>Abstraktní metoda je určena k překrytí v podtřídě. Nejenže je možné ji v&nbsp;podtřídě překrýt, je to dokonce nutné (pokud tato podtřída není také abstraktní). Jinak se program nepřeloží.
+<li><strong>Příklad:</strong> Třída<tt> GrafickyObjekt </tt>definuje abstraktní metody<tt> vykresli() </tt>a<tt> posun()</tt>, 
+	aby odděděné třídy (již konkrétních) grafických objektů (např.<tt> Kruh</tt>) poskytovali metody k&nbsp;vykreslení a 
+	posunu objektu. Konkrétní definice těchto metod budou totiž v&nbsp;třídách (<tt>Kruh</tt>,<tt> Ctverec</tt>,<tt> ...</tt>) 
+	různé, takže je není možné provést v&nbsp;obecné třídě<tt> GrafickyObjekt</tt>.
+<li>Pro označení abstraktní metody slouží klíčové slovo<tt> abstract</tt>.
+<li>Příklad abstraktní metody:
+<pre>
+abstract void vykresli();
+</pre>
+<li>Jelikož abstraktní metoda neobsahuje implementaci, není možné ji zavolat (není určeno, co by měla dělat).</li> 
+<li>Aby nebylo možné abstraktní metodu zavolat, nelze vytvořit instanci třídy s abstraktní metodou. 
+<li><strong>Třída, která obsahuje alespoň jednu abstraktní metodu, se označuje celá jako abstraktní</strong> (uvedením klíčového slova<tt> abstract </tt>v&nbsp;hlavičce třídy) a není 
+	možné vytvářet její instance. Taková třída je určena pouze k&nbsp;dědění. Podtřída takové třídy, pokud není také abstraktní, musí překrýt všechny metody, které jsou označeny jako abstraktní.
+<li>Pokud třída implemetuje rozhraní, může „obejít“ povinnost implementovat všechny metody rozhraní tím, že bude abstraktní:
+<pre>
+public interface Rozhrani {
+    int max(int a, int b);
+    int min(int a, int b);
+}
+
+public abstract class CastecneImplementujiciRozhrani implements Rozhrani {
+    @Override
+    public int min(int a, int b) {
+        return a &lt; b ? a : b;
+    }
+}
+
+public class PlneImplementujiciRozhrani extends CastecneImplementujiciRozhrani{
+    @Override
+    public int max(int a, int b) {
+        return a &gt; b ? a : b;
+    }
+}
+
+public abstract class PlneImplementujiciRozhraniAvsakPridavajiciVlastniAbstraktniMetodu extends CastecneImplementujiciRozhrani{
+    @Override
+    public int max(int a, int b) {
+        return a &gt; b ? a : b;
+    }
+    
+    abstract double average(int a, int b);
+}
+
+public class PlneImplementujiciVsechnyAbstraktniMetody extends PlneImplementujiciRozhraniAvsakPridavajiciVlastniAbstraktniMetodu{
+    @Override
+    public double average(int a, int b) {
+        return (a + b) / 2.0;
+    }
+}
+</pre>
+</ul>
+
+<hr>
+<div id="instanceof" class="nadpis2b">Operátor <tt>instanceof</tt></div>
+
+<ul>
+<li>
+  Operátor<tt> instanceof </tt>zjišťuje, zda je objekt instancí dané třídy, instancí potomka třídy nebo zda třída objektu implementuje dané rozhraní. Vrací hodnotu typu<tt> boolean</tt>.
+</li>
+<li>Příklad: za situace
+<pre>
+class Rodic{...}  
+interface MojeRozhrani{...}
+class Potomek extends Rodic implements MojeRozhrani{...}
+...
+Rodic r = new Rodic();
+Rodic p = new Potomek();  
+</pre>
+bude operátor<tt> instanceof </tt>vracet tyto hodnoty:
+<br><br>
+<tt>r instanceof Rodic </tt>vrátí <tt>true</tt>,<br>  
+<tt>r instanceof Potomek </tt>vrátí <tt>false</tt>,<br> 
+<tt>r instanceof MojeRozhrani </tt>vrátí <tt>false</tt>,<br>
+<tt>p instanceof Rodic </tt>vrátí <tt>true</tt>,<br>
+<tt>p instanceof Potomek </tt>vrátí <tt>true</tt>,<br>
+<tt>p instanceof MojeRozhrani </tt>vrátí <tt>true</tt>.
+</li>
+
+<li><tt>instanceof</tt> se používá např. v situaci, kdy je metoda schopna přijmout jakýkoliv objekt, ale nás v dané chvíli zajímá, jestli je to instance konkrétní třídy 
+    (nebo její podtřídy).
+
+</li>
+<li>Příklad:
+<pre>
+
+    void metodaXY(Object o) {
+        if (o instanceof String) {
+            String s = (String) o;
+            ...
+        }
+    }
+</pre>
+</li>
+<li>Pokud bychom se „nezeptali“ operátorem <tt>instanceof</tt> a rovnou se pokusili objekt přetypovat, mohlo bychom se dočkat výjimky <tt>ClassCastException</tt>.
+</li>
+<li>Od verze 16 jazyka Java je možné použít tzv. <i>pattern matching</i>, který umožňuje ověření typu a přetypování v jednom kroku:
+</li>
+<li>Příklad:
+<pre>
+
+    void metodaXY(Object o) {
+        if (o instanceof String s) {
+            ...
+        }
+    }
+</pre>
+</li>
+</ul>
+
+
+
+<hr>
+<div class="nadpis2b" id="polymo">Polymorfismus (mnohotvarost)</div>
+<ul>
+<li>Významná vlastnost OOP.
+<li>Polymorfismus umožňuje, aby instance různých tříd na stejný podnět (na volání stejné metody) mohly reagovat různě.
+<li>Instance více tříd pak poskytují svému okolí stejnou službu, ale každá instance na vyžádání této služby provede něco jiného.
+<li>Polymorfismus dovoluje jednotným způsobem manipulovat s&nbsp;příbuznými objekty (mají společného předka).
+<li>Polymorfismus umožňuje, aby potomek mohl nahradit předka, tzn. může být použit všude tam, kde je očekáván předek (nadtřída nebo rozhraní).
+<li>Příklad:<br>Třídy<tt> Kruh </tt>a<tt> Obdelnik </tt>budou mít společného předka &ndash; abstraktní třídu<tt>
+	GrafickyObjekt </tt>(viz výše).
+	<ul>
+	<li>Obě podtřídy pak musí implementovat metodu<tt> vykresli()</tt>, která však bude kruh vykreslovat samozřejmě jinak, 
+		než obdélník.
+	<li>Přestože nelze vytvořit instanci abstraktní třídy<tt> GrafickyObjekt</tt>, lze deklarovat proměnnou tohoto 
+		objektového typu. Do této proměnné lze pak umístit odkaz jak na instanci třídy<tt> Kruh</tt>, tak i<tt> Obdelnik</tt>, 
+		např.:
+<pre>
+GrafickyObjekt o = new Obdelnik(10, 10, 3, 4);
+GrafickyObjekt o = new Kruh(12, 15, 5);
+</pre>
+	<li>Abstraktní třídu<tt> GrafickyObjekt </tt>lze použít i jako návratový typ metody nebo typ parametru metody. Ve skutečnosti 
+		se pak bude opět pracovat s&nbsp;instancemi tříd<tt> Kruh </tt>nebo<tt> Obdelnik</tt>.
+	</ul></li>
+</ul>
+
+<hr>
+<div class="nadpis3">Brzká vazba vs. pozdní vazba</div>
+<ul>
+<li>Jedná se o vazbu mezi objektem a metodou, přesněji mezi příkazem volajícím metodu a konkrétní implementací metody.
+<li>V případě <span class="zlute">brzké vazby (early binding)</span> je <strong>již při překladu programu</strong> příkaz volání metody nahrazen skokem na určitou předem danou
+	adresu v paměti, kde je kód metody uložen. Brzkou vazbu tedy vytváří překladač (kompilátor) programu.
+<li>V případě <span class="zlute">pozdní vazby (late binding)</span> nemusí být při překladu programu jasné, která implementace metody má být spuštěna. Vazba je tedy 
+	vytvořena runtime systémem až <strong>v&nbsp;okamžiku provádění příkazu</strong> volání metody. Konkrétní implementace metody je vybrána z&nbsp;tabulky
+	virtuálních metod (<a href="http://en.wikipedia.org/wiki/Virtual_table" target="_blank">Virtual Method Table</a>) podle skutečného
+	typu objektu, nikoliv podle deklarovaného.<br>
+<img src="img/tabulka_virtualnich_metod.png" alt="" width="559" height="640" border="0"><br>
+<em>Zdroj: https://slideplayer.cz/slide/3100413/</em>
+<li><strong>Příklad:</strong><br>
+	V&nbsp;okamžiku překladu nelze určit, jestli má být volána metoda<tt> vykresli() </tt>třídy<tt> Kruh </tt>nebo třídy<tt> Obdelnik</tt>:
+<pre>
+GrafickyObjekt o;
+...
+if (a > b)
+   o = new Kruh(5, 8, 3);
+else
+   o = new Obdelnik(6, 7, 3, 2);
+o.vykresli();
+</pre>
+<li><table cellspacing="2" cellpadding="5" border="1">
+<tr>
+	<td>V&nbsp;Javě jsou všechny metody virtuální (tzn. používá se výhradně pozdní vazba) až na konstruktory a metody označené <tt>private</tt> nebo <tt>final</tt> (což je logické).</td>
+</tr>
+</table>
+</ul>
+
+<hr>
+<div class="nadpis2b" id="vnitrni">Vnitřní třídy</div>
+<ul>
+
+<li>Třídy lze vnořovat i do sebe a třídu lze vytvořit dokonce i uvnitř metody.
+<li>Platí pravidlo, že v&nbsp;jednom souboru se zdrojovým kódem může být nanejvýš jedna třída s&nbsp;přístupem<tt> public</tt>. 
+	Lze však do třídy přidávat další vnitřní třídy, které jsou jí podřízené:
+<pre>
+public class A {
+    public class B {
+        public class C {
+        }
+    }
+    void metoda() {
+        class D {}
+    }
+}
+</pre>
+<li>Možné důvody k&nbsp;použití vnitřních tříd:
+	<ul>
+	<li><strong>Logické seskupení tříd, které jsou využity v jednom místě aplikace.</strong><br>
+		Když je třída B využita pouze ve třídě A, je logické ji do třídy A vnořit. Mj. se tím omezí počet souborů aplikace (přehlednost).
+	<li><strong>Řešení problému zapouzdření.</strong><br>
+		Uvažujme dvě samostatné třídy A a B, kde B potřebuje přístup k&nbsp;prvkům třídy A, které by jinak byly soukromé (<tt>private</tt>).
+		Vnořením třídy B do A mohou být prvky třídy (statické metody + proměnné) deklarovány jako soukromé a třída B k&nbsp;nim má přesto přístup.
+		Navíc, třída B může být skryta před vnějším světem.
+	<li><strong>Vnitřní třídy mohou vést k přehlednějšímu a lépe udržovatelnému kódu.</strong><br>
+		Vnořováním jednoduchých tříd do jiných tříd lze umístit kód blíže k&nbsp;místu jeho použití.
+	</ul>
+</ul>
+
+<hr>
+<div class="nadpis3" id="anonym">Anonymní třídy</div>
+<ul>
+<li>Mnohdy potřebujeme vytvořit instanci podtřídy nějaké třídy, případně nějakého interface, ale použít ji jen jednou, takže je zbytečné vymýšlet jméno této třídy. 
+<li>Proto existuje syntaxe vytvářející anonymní vnitřní třídu:
+<pre>
+new TridaNeboInterface() { 
+  ... implementace anonymni tridy ...
+}
+</pre>
+<li>Kompilátor pak vytvoří vnitřní třídu, která bude pojmenovaná jen číslem, tedy např.<tt> A$1.class</tt>.
+
+<li><strong>Příklad &ndash; neanonymní třída:</strong>
+<pre>
+public static void main(String[] args) {
+  class ReagujeNaTlacitko implements java.awt.event.ActionListener {
+
+    public void actionPerformed(java.awt.event.ActionEvent e) {
+      // zpracování stisku tlačítka;
+    }
+  }
+
+  javax.swing.JButton tlacitko = new javax.swing.JButton("OK");
+  tlacitko.addActionListener(new ReagujeNaTlacitko());
+}
+
+
+</pre>
+<li><strong>Příklad &ndash; anonymní třída:</strong>
+<pre>
+public static void main(String[] args) {
+  javax.swing.JButton tlacitko = new javax.swing.JButton("OK");
+  
+  tlacitko.addActionListener(new java.awt.event.ActionListener() {
+     public void actionPerformed(java.awt.event.ActionEvent e) {
+        System.out.println("Klik");
+     }
+  });
+}
+</pre>
+
+<li>Poznámka: pomocí lambda výrazu (budeme probírat později) lze implemetaci anonymní třídy zkrátit na tento tvar:
+<pre>
+tlacitko.addActionListener(
+   e -> System.out.println("Klik")
+);
+</pre>
+
+<li>V Javě může anonymní třída využívat lokálních proměnných pouze pokud jsou<tt> final </tt> (tzn. konstanty), tj.
+<pre>
+final int POCITADLO = 1;
+ 
+ActionListener posluchac = new ActionListener() {
+  public void actionPerformed(ActionEvent e) {
+    System.out.println("Pocitadlo = " + POCITADLO);
+  }
+};
+</pre>
+</ul>
+
+
+<hr>
+<div class="nadpis2b" id="Enumerace">Enumerace (výčty)</div>
+
+<ul>
+<li>Enumerace jsou datový typ definující symbolická jména a jejich hodnoty. Enumerace mohou nahrazovat konstanty<tt> (int, String)</tt>, které nejsou typově bezpečné. Například:
+	<pre>
+public class Obdobi {
+   public static final int JARO = 0;
+   public static final int LÉTO = 1;
+   public static final int PODZIM = 2;
+   public static final int ZIMA = 3;
+}
+	</pre>
+
+<li>Enumerace se vytvářejí pro skupiny souvisejících konstant. Uvozují se klíčovým slovem<tt> enum</tt>. V&nbsp;nejjednodušší variantě může být enumerace definována pouhým výčtem hodnot:
+	<pre>
+public enum Obdobi {
+   JARO, LÉTO, PODZIM, ZIMA;
+}
+	</pre>
+
+<li>Překladač skrytě vytvoří potomka třídy<tt> Enum</tt>, avšak nelze použít zápis<tt> public class Obdobi extends Enum {...}</tt>.
+
+<li>Konstanty výčtových typů je možné používat nejenom k&nbsp;uchovávání hodnot a k&nbsp;jejich případnému porovnávání v&nbsp;příkazech<tt> if </tt>nebo<tt> while</tt>, ale je je možné použít 
+	také v&nbsp;příkazu<tt> switch </tt>a cyklu<tt> for</tt>:
+	<pre>
+public class Jablon {
+
+   static Obdobi o;
+
+   public static String cinnost(Obdobi obdobi) {
+      return switch (obdobi) {
+         case JARO -> "kvete";
+         case LÉTO -> "zraje";
+         case PODZIM -> "plodi";
+         case ZIMA -> "spi";
+      };
+   }
+
+   public static String vyjmenuj() {
+      String s = "";
+      for (Obdobi obd : Obdobi.values()) {
+         s += obd + " ";
+      }
+      return s;
+   }
+
+  public static void main(String[] args) {
+    o = Obdobi.PODZIM;                 // Přístup ke konstantě je skrze název třídy.
+    System.out.println(cinnost(o));    // Vypíše plodí
+    System.out.println(o.name());      // Vypíše PODZIM
+    System.out.println(o.ordinal());   // Vypíše 2
+    System.out.println(o.toString());  // Vypíše PODZIM
+
+    System.out.println(vyjmenuj());    // Vypíše JARO LÉTO PODZIM ZIMA
+  }
+}
+	</pre>
+	
+<li>Přestože každá proměnná typu enumerace je referencí na objekt (typu enum), nevoláme při jejím vytvoření konstruktor.
+
+<li>Každý výčtový typ dědí z&nbsp;třídy<tt> Enum </tt>několik <a href="http://docs.oracle.com/javase/7/docs/api/java/lang/Enum.html#method_summary" target="_blank">metod</a>.
+
+<li>Enumerace jsou v Javě od verze 5.
+</ul>
+
+
+<hr>
+<div class="nadpis3" id="slozitejsi">Složitější definice výčtového typu</div>
+
+<ul>
+<li>Výčtové typy mohou obsahovat i&nbsp;vlastní metody a definované konstanty mohou využívat konstruktory s&nbsp;dalšími parametry.
+	Podmínkou je, aby
+	<ul>
+	<li>výčet konstant byl v&nbsp;enumeraci uveden jako první a
+	<li>výčet konstant byl zakončen středníkem.
+	</ul>
+<li>Všimněte si, jak jsou předávány parametry konstruktoru &ndash; za definovanou konstantu se pouze vloží závorky a za ně se vypíší hodnoty předávaných parametrů:
+	<pre>
+public enum Smer8 {
+
+   VÝCHOD(1, 0, "S", "VYCHOD"),
+   SEVEROVÝCHOD(1, -1, "SV", "SEVEROVYCHOD"),
+   SEVER(0, -1, "S", "SEVER"),
+   SEVEROZÁPAD(-1, -1, "SZ", "SEVEROZAPAD"),
+   ZÁPAD(-1, 0, "Z", "ZAPAD"),
+   JIHOZÁPAD(-1, 1, "JZ", "JIHOZAPAD"),
+   JIH(0, 1, "J", "JIH"),
+   JIHOVÝCHOD(1, 1, "JV", "JIHOVYCHOD"),
+   ŽÁDNÝ(0, 0, "@", "ZADNY");
+
+   private int dx, dy;
+   private String zkratkaSmeru, smer;
+
+   private Smer8(int dx, int dy, String zkratkaSmeru, String smer) {
+      this.dx = dx;
+      this.dy = dy;
+      this.zkratkaSmeru = zkratkaSmeru;
+      this.smer = smer;
+   }
+  
+   public double delkaPosunu() {
+      return Math.sqrt(Math.pow(dx, 2) + Math.pow(dy, 2));
+   }
+}
+</pre>
+
+<li>Jelikož každá proměnná typu enumerace je referencí na objekt (typu enum), můžeme přistupovat k&nbsp;jejím metodám a atributům.
+	
+<li>Ukázka použití:
+	<pre>
+public class Posun {
+
+   public static void main(String[] args) {
+      Smer8 smer = Smer8.SEVER;
+      System.out.println(smer.delkaPosunu());  // Vypíše 1
+      smer = Smer8.JIHOVÝCHOD;
+      System.out.println(smer.delkaPosunu());  // Vypíše 1.4142135623730951
+      System.out.println(smer.name());         // Vypíše JIHOVÝCHOD
+      System.out.println(smer.ordinal());      // Vypíše 7
+      System.out.println(smer.toString());     // Vypíše JIHOVÝCHOD.
+   }
+}
+</pre>
+</ul>
+
+<hr>
+<div id="theEnd">The End</div>
+</BODY>
+</HTML>

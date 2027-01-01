@@ -1,0 +1,1072 @@
+<!doctype HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN"> 
+<HTML>
+<HEAD>
+  <META HTTP-EQUIV="Content-type" CONTENT="text/html; charset=windows-1250">
+  <TITLE>PJJ - přednáška 3</TITLE>
+  <link rel="stylesheet" type="text/css" href="styly.css">
+  <link rel="stylesheet" type="text/css" href="print.css" media="print">
+</HEAD>
+
+<BODY>
+<div class="nadpis1">Programovací jazyk Java</div>
+<div class="nadpis2">3. přednáška</div>
+<HR>
+
+<div class="nadpis2b">Obsah</div>
+<ul>
+	<li><a href="#vyjimky">Výjimky</a>
+    <li><a href="#equals">Překrytí metody <tt>equals</tt></a>
+    <li><a href="#hashcode">Překrytí metody <tt>hashCode</tt></a>
+    <li><a href="#kontejnery">Kontejnery</a></li>
+    <li><a href="#porovnatelnost">Porovnatelnost objektů</a></li>
+    <li><a href="#wrappery">Wrappery pro práci s&nbsp;kolekcemi</a></li>
+    <li><a href="#generiky">Generické typy v&nbsp;třídách a metodách</a></li>
+</ul>
+
+
+
+<HR><HR>
+<div class="nadpis2b" id="vyjimky">Výjimky</div>
+
+<UL>
+<LI>Mechanismus výjimek byl v&nbsp;jazyce Java zaveden k efektivnímu zachytávání a zpracovávání chyb nebo výjimečných stavů, aniž by bylo nutné v&nbsp;takových případech 
+předčasně ukončit aplikaci.
+<LI>Nutí programátora předem reagovat na potenciální problémy (výjimečné stavy) v&nbsp;běhu programu (neotevřený soubor, málo paměti, ...).
+<LI>Některé metody deklarují možnost vzniku tzv. <i>checked exception</i>. Například metoda <tt>System.in.read()</tt> může vyhodit výjimku 
+<tt>IOException</tt>, která signalizuje chybu při vstupně-výstupní operaci. Překladač proto vyžaduje, aby programátor tuto možnost ošetřil 
+nebo výjimku předal volající metodě.</LI>
+</UL>
+
+<HR>
+<div class="nadpis3">Možné druhy výjimek</div>
+<UL>
+<LI>Java rozlišuje tři základní druhy výjimek: <tt>Error</tt>, <tt>RuntimeException</tt> a <tt>Exception</tt>. 
+
+Ošetření prvních dvou výjimek (a jejich potomků) je dobrovolné. Překladač však vyžaduje ošetření všech checked exceptions, tedy 
+potomků<tt> Exception </tt>s&nbsp;výjimkou<tt> RuntimeException </tt>a jejích potomků.
+
+<LI>Všechny výjimky jsou potomky jedné třídy, třídy <tt>Throwable</tt> &ndash; <em>„vyhoditelná“</em>.
+<LI>Třídy <tt>Error</tt> a <tt>Exception</tt> jsou potomky třídy <tt>Throwable</tt>, třída <tt>RuntimeException</tt> je potomkem třídy <tt>Exception</tt>.
+	<img src="./img/ExceptionClasses.png" alt="Třídy výjimek" title="Třídy výjimek" border="0" class="presCelou">
+	
+
+<li>S&nbsp;třídou <tt>Throwable</tt> se přímo nepracuje, poskytuje totiž velmi obecnou informaci, že nastala nějaká chyba.
+<li>Třída <tt>Error</tt> reprezentuje chyby virtuálního stroje (JVM), např. nedostatek paměti – <tt>OutOfMemoryError</tt> – nebo přetečení zásobníku – <tt>StackOverflowError</tt>. V&nbsp;programu se obvykle neošetřují (některé ani nelze ošetřit).
+<li>Třída <tt>Exception</tt> a její potomci, mimo větev <tt>RuntimeException</tt>, jsou výjimky, u&nbsp;kterých překladač kontroluje, zda je ošetřujeme. Mezi typické zástupce patří chyby vzniklé při práci se vstupy a výstupy. Na možnost 
+	výskytu výjimky musíme v&nbsp;kódu nějak reagovat (viz dále), jinak překladač vypíše upozornění a kód nepřeloží.
+<li>Třída <tt>RuntimeException</tt> a její potomci reprezentují chyby, na které lze také úspěšně reagovat, ale u&nbsp;kterých není 
+překladačem vyžadováno jejich ošetření. Jsou to 
+například<tt> ArithmeticException</tt>,<tt> ArrayOutOfBoundsException</tt>,<tt> NullPointerException </tt>nebo<tt> NumberFormatException</tt>.
+V&nbsp;mnoha případech může programátor předejít těmto výjimkám testováním aplikace nebo pečlivostí při programování.
+
+<li>Vždy je ale dobré vědět, jaké výjimky může volané metoda způsobit (najdeme v&nbsp;dokumentaci příslušné třídy).
+</UL>
+
+<hr>
+<div class="nadpis3">Třída <tt>Throwable</tt></div>
+<ul>
+<li>Má mj. tyto konstruktory:
+	<ul>
+	<li><tt>Throwable()</tt>
+	<li><tt>Throwable(String message)</tt> &ndash; parametr <tt>message</tt> je zpráva, kterou po výskytu výjimky vrací metoda <tt>getMessage()</tt>.
+	<li><tt>Throwable(String message, Throwable cause)</tt> &ndash; parametr <tt>cause</tt> označuje příčinu výjimky (může být <tt>null</tt>).
+	<li><tt>Throwable(Throwable cause)</tt>
+	</ul>
+<li>Má mj. tyto metody:
+	<ul>
+	<li><tt>String getMessage()</tt> &ndash; vrací textový popis výjimky.
+	<li><tt>StackTraceElement[] getStackTrace()</tt> &ndash; metoda vrací pole záznamů o&nbsp;jednotlivých metodách na systémovém zásobníku v&nbsp;okamžiku, kdy došlo k&nbsp;výjimce.
+	<li><tt>void printStackTrace()</tt> &ndash; metoda vypisuje na standardní chybový výstup (<tt>System.err</tt>) pořadí volání metod na systémovém zásobníku v&nbsp;okamžiku, kdy 
+        došlo k&nbsp;výjimce. Tento výstup může významně pomoci při odstraňování chyb v&nbsp;aplikaci.
+	</ul>
+</UL>
+
+<HR>
+<div class="nadpis3">Způsoby ošetření výjimky</div>
+<UL>
+<LI>Programátor má tři možnosti, jak reagovat na výjimku:
+<OL>
+<LI>neošetřovat ji, pouze o&nbsp;ní podat informaci volající metodě,
+<LI>výjimku zachytit a komplexně ošetřit,
+<LI>výjimku částečně nebo komplexně ošetřit a současně předat informaci volající metodě.
+</OL>
+</UL>
+
+<HR>
+<div class="nadpis4">Předání výjimky volající metodě</div>
+<UL>
+<li>Při spuštění programu (na příkazové řádce příkazem <tt> java NazevTridy</tt>) se jako první hledá a spustí metoda<tt> main </tt>(má v&nbsp;Javě funkci 
+	hlavního programu). Z&nbsp;této metody se pak volají další metody a konstruktory.
+<LI>Každá metoda (s&nbsp;výjimkou metody<tt> main</tt>) je tedy volána jinou metodou.
+Pomocí klíčového slova <tt>throws</tt> v&nbsp;hlavičce metody předáme případně vzniklou výjimku volající („nadřazené“) metodě.
+Potom však musíme výjimku zase nějak řešit tam.
+<LI>Pokud výjimku nechceme řešit vůbec, „vyhodíme“ ji i z&nbsp;metody<tt> main</tt>, tím se však vzdáváme možnosti řešit problém podle svého a necháváme řešení na JVM,
+který to bude řešit pravděpodobně ukončením programu.
+
+<LI>Příklad:<BR>
+<pre>
+import java.io.IOException;
+
+public class Vyjimka {
+
+    private int pocetCihel;
+
+    public int nactiCisloInt() throws IOException {
+        byte[] pole = new byte[20];
+        System.in.read(pole);
+        String  nacteno = new String(pole).trim();
+        return Integer.valueOf(nacteno);
+
+    }
+
+    public void nactiVstupy() throws IOException {
+        System.out.print("Zadej pocet cihel: ");
+        pocetCihel = nactiCisloInt();
+        System.out.print("Zadej mnozstvi malty: ");
+    }
+}
+</pre>
+<LI>Výjimka <tt>IOException</tt> je potomkem třídy <tt>Exception</tt>. <tt>IOException</tt> vzniká při vstupně výstupních operacích.
+</UL>
+
+<HR>
+<div class="nadpis4">Kompletní ošetření výjimky</div>
+<UL>
+<LI>K této činnosti používáme jazykovou konstrukci <tt>try-catch(-finally)</tt>
+<LI>Do bloku <tt>try</tt> uzavřeme celý kód, ve kterém se může výjimka vyskytnout. Jedná se o&nbsp;tzv. <i>chráněný blok</i>.
+<LI>Blok <tt>catch</tt>, který za blokem <tt>try</tt> bezprostředně následuje, říká, na jakou výjimku se bude reagovat a jak. 
+	Těchto bloků může následovat i několik za sebou, každý může zachytávat jinou výjimku. V&nbsp;případě více výjimek (více bloků <tt>catch</tt>), jsou-li výjimky ve vztahu dědičnosti, 
+    je třeba v&nbsp;programu umístit dříve (výše) zachytávání speciálnější výjimky (podtřídy).
+<li>Nepovinný koncový blok<tt> finally </tt>slouží k&nbsp;zápisu příkazů, které se mají provést bez ohledu na to, zda výjimka nastane či 
+nikoliv. V moderních aplikacích se však pro uzavírání souborů, streamů a dalších prostředků zpravidla používá konstrukce 
+<a href="#try-with-resources">try-with-resources</a>, která tuto činnost zajišťuje automaticky.
+<li>Syntaxe:
+<pre>
+try {
+    // hlídaný blok
+}
+catch(třídaVýjimek1 referenceNaVýjimku1) {
+    // ošetření výjimky 1
+}
+catch(třídaVýjimek2 referenceNaVýjimku1) {
+    // ošetření výjimky 2
+}
+finally {
+    // zde uzavřený kód se provede vždy
+}
+</pre>
+
+	
+	
+<LI>Příklad:
+<pre>
+import java.io.IOException;
+
+public class OsetreniVyjimky {
+
+    private int pocetCihel;
+
+    public int nactiCisloInt() {
+        byte[] pole = new byte[20];
+        try {
+            System.in.read(pole);
+            String  nacteno = new String(pole).trim();
+            return Integer.valueOf(nacteno);
+        }
+        catch (IOException e) {
+            System.out.println("Chyba pri cteni ze std. vstupu. Nastala vyjimka " + e.toString());
+            e.printStackTrace();
+            return -1;
+        }
+        catch (NumberFormatException e) {
+            System.out.println("Chyba pri prevodu retezce na cislo. Nastala vyjimka " + e.toString());
+            StackTraceElement[] zasobnik = e.getStackTrace();
+            for (int i = 0; i &lt; zasobnik.length; i++) {
+                System.out.print("Třída " + zasobnik[i].getClassName());
+                System.out.print(" uložená v souboru " + zasobnik[i].getFileName());
+                System.out.print(", metoda " + zasobnik[i].getMethodName());
+                System.out.println(", řádek " + zasobnik[i].getLineNumber() + ".");
+            }
+            return -1;
+        }
+    }
+
+    public void nactiVstupy() {
+        System.out.print("Zadej pocet cihel: ");
+        pocetCihel = nactiCisloInt();
+    }
+}
+</pre>
+
+<li>Při problému se čtením ze vstupu bude vytvořena a zachycena výjimka <tt>IOException</tt> a bude vypsáno:
+	<pre>
+Chyba pri cteni ze std. vstupu. Nastala vyjimka java.io.IOException
+java.io.IOException
+-1
+	at OsetreniVyjimky.nactiCisloInt(OsetreniVyjimky.java:16)
+	at OsetreniVyjimky.main(OsetreniVyjimky.java:48)
+	</pre>
+	
+<li>Při problému s&nbsp;převodem řetězce na číslo (např. při zadání vstupu "abcd") bude vytvořena a zachycena výjimka <tt>NumberFormatException</tt> a bude vypsáno:
+<pre>
+Chyba pri prevodu retezce na cislo. Nastala vyjimka java.lang.NumberFormatException: For input string: "abcd"
+Třída java.lang.NumberFormatException uložená v souboru NumberFormatException.java, metoda forInputString, řádek 65.
+Třída java.lang.Integer uložená v souboru Integer.java, metoda parseInt, řádek 492.
+Třída java.lang.Integer uložená v souboru Integer.java, metoda valueOf, řádek 582.
+Třída OsetreniVyjimky uložená v souboru OsetreniVyjimky.java, metoda nactiCisloInt, řádek 16.
+Třída OsetreniVyjimky uložená v souboru OsetreniVyjimky.java, metoda main, řádek 47.
+-1
+</pre>
+</UL>
+
+<HR>
+<div class="nadpis4" id="try-with-resources">Try-with-resources</div>
+<ul>
+<li>Od verze Java 7 lze používat speciální variantu příkazu <tt>try</tt>, která automaticky zajistí uzavření použitých 
+    prostředků (např. souborů, streamů, síťových spojení apod.).</li>
+<li>Prostředek určený k&nbsp;automatickému uzavření se zapisuje do kulatých závorek za klíčové slovo <tt>try</tt>.</li>
+<li>Aby bylo možné objekt použít v&nbsp;konstrukci <b>try-with-resources</b>, musí jeho třída implementovat rozhraní <tt>AutoCloseable</tt> 
+    (většina tříd pro vstupně-výstupní operace jej implementuje).</li>
+<li>Po opuštění bloku <tt>try</tt> je automaticky zavolána metoda <tt>close()</tt>, a to bez ohledu na to, zda během vykonávání kódu 
+došlo k&nbsp;výjimce.</li>
+<li>Díky tomu ve většině případů není nutné používat blok <tt>finally</tt> pouze za účelem uzavírání souborů nebo streamů.</li>
+
+<li>Příklad – původní řešení <u>bez try-with-resources</u>:
+	<pre>
+FileInputStream fis = null;
+
+try {
+    fis = new FileInputStream("soubor.dat");
+    // práce se souborem
+}
+catch (IOException e) {
+    e.printStackTrace();
+}
+finally {
+    if (fis != null) {
+        try {
+            fis.close();
+        }
+        catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+	</pre></li>
+
+<li>Příklad – moderní řešení <u>s&nbsp;využitím try-with-resources</u>:
+	<pre>
+try (FileInputStream fis =
+         new FileInputStream("soubor.dat")) {
+
+    // práce se souborem
+}
+catch (IOException e) {
+    e.printStackTrace();
+}
+	</pre></li>
+
+<li>Konstrukce <b>try-with-resources</b> je přehlednější, bezpečnější a v současné Javě je považována za doporučený způsob práce se soubory a streamy.</li>
+</ul>
+
+<HR>
+<div class="nadpis4">Vyvolání výjimky</div>
+<ul>
+<li>
+	Na výjimku je možné pohlížet jako na další datový typ Javy, který vrátí volaná metoda. Aby metoda mohla vrátit výjimku, musí metoda vytvořit odvozený objekt 
+	z&nbsp;třídy<tt> Exception </tt>a vyhodit takto vzniklou výjimku pomocí klíčového slova<tt> throw</tt>.
+</li>
+<li>
+	Příklad vytvoření objektu výjimky<tt> IOException</tt>:
+<pre>
+void metoda() throws IOException {
+    // tělo metody
+    if (vyskytla_se_chyba)
+        throw new IOException();
+}
+</pre>
+</li>
+
+<li>Příklad &ndash; při zadání čísla &lt;= 0 bude vyhozena výjimka:
+<pre>
+public int nactiCisloInt() {
+        byte[] pole = new byte[20];
+        try {
+            System.in.read(pole);
+            String nacteno = new String(pole).trim();
+            int cisloInt = Integer.valueOf(nacteno);
+            if (cisloInt &lt;= 0) {
+                throw new IllegalArgumentException("Počet cihel musí být kladný.");
+            }
+            return cisloInt;
+        } catch (IOException e) {
+            System.out.println("Chyba pri cteni ze std. vstupu. Nastala vyjimka " + e.toString());
+            e.printStackTrace();
+            return 0;
+        } catch (NumberFormatException e) {
+            System.out.println("Chyba pri prevodu retezce na cislo. Nastala vyjimka " + e.toString());
+            StackTraceElement[] zasobnik = e.getStackTrace();
+            for (int i = 0; i &lt; zasobnik.length;
+                    i++) {
+                System.out.print("Třída " + zasobnik[i].getClassName());
+                System.out.print(" uložená v souboru " + zasobnik[i].getFileName());
+                System.out.print(", metoda " + zasobnik[i].getMethodName());
+                System.out.println(", řádek " + zasobnik[i].getLineNumber() + ".");
+            }
+            return 0;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Chybně zadaný vstup. Nastala vyjimka " + e.toString());
+            e.printStackTrace();
+            return 0;
+        }
+    }
+</pre>
+
+Výpis při zadání vstupu 0:
+
+<pre>
+Zadej pocet cihel: 0
+Chybně zadaný vstup. Nastala vyjimka java.lang.IllegalArgumentException: Počet cihel musí být kladný.
+java.lang.IllegalArgumentException: Počet cihel musí být kladný.
+	at pokusy.OsetreniVyjimky.nactiCisloInt(OsetreniVyjimky.java:27)
+	at pokusy.OsetreniVyjimky.nactiVstupy(OsetreniVyjimky.java:54)
+</pre>
+
+</li>
+
+<li>
+	Pokud pomocí několika bloků <tt>catch</tt> zachytáváme více výjimek a mezi některými z&nbsp;nich je vztah podtřída–nadtřída, musíme je v&nbsp;blocích <tt>catch</tt> uvést ve směru od podtřídy k&nbsp;nadtřídě. Ve výše uvedeném příkladu je třída 
+	<tt>NumberFormatException</tt> podtřídou třídy <tt>IllegalArgumentException</tt> a proto musí být zachycována dříve. Pokud bychom pořadí zaměnili, zachytával by blok <tt>catch (IllegalArgumentException e)</tt> i&nbsp;výjimku
+	podtřídy <tt>NumberFormatException</tt>. Kompilátor by to nepřeložit s&nbsp;odůvodněním <tt>error: exception NumberFormatException has already been caught</tt>.
+</li>
+</ul>
+
+<HR>
+<div id="prehledVyjimek" class="nadpis4">Přehled častých výjimek</div>
+<br><br>
+<table cellspacing="2" cellpadding="2" border="1">
+<tr>
+	<td align="center"><p><strong>Výjimka</strong></p></td>
+	<td align="center"><p><strong>Popis</strong></p></td>
+</tr>
+<tr>
+	<td><pre>IllegalArgumentException</pre></td>
+	<td><p>Používá se v&nbsp;situaci, kdy byla metoda zavolána se „špatným“ parametrem. Použijeme ji například při vytváření čtverce – při zadání záporné délky strany.</p></td>
+</tr>
+<tr>
+	<td><pre>NullPointerException</pre></td>
+	<td><p>Vzniká v&nbsp;situaci, kdy identifikátor neobsahuje odkaz na instanci, ale konstantu <em>null</em>. Jedná se například o&nbsp;situaci, kdy je volána metoda instance, ale proměnná, která by měla obsahovat adresu objektu, obsahuje hodnotu <em>null</em>.</p></td>
+</tr>
+<tr>
+	<td><pre>IllegalStateException</pre></td>
+	<td><p>Používá se v&nbsp;situaci, kdy je zavolána přípustná metoda, ale instance je ve stavu, kdy metodu nelze provést. Např. pokud se po zavření souboru objeví požadavek na čtení z&nbsp;tohoto souboru, vznikne tato výjimka.</p></td>
+</tr>
+<tr>
+	<td><pre>NumberFormatException</pre></td>
+	<td><p>Vzniká při převodu řetězce na číslo, když vstupní řetězec nelze na číslo převést. Např. při převodu následujících řetězců na int: "45gt" nebo "4.8".</p></td>
+</tr>
+<tr>
+	<td><pre>ArrayIndexOutOfBoundsException</pre></td>
+	<td><p>Zadaný index je mimo rozsah pole.</p></td>
+</tr>
+<tr>
+	<td><pre>ClassCastException</pre></td>
+	<td><p>Chyba při přetypování instancí. Výjimka je vyhozena při pokusu o&nbsp;přetypování na nekompatibilní typ. Např. <tt>Object x = new Integer(0); String s = (String) x;</tt></p></td>
+</tr>
+<tr>
+	<td><pre>FileNotFoundException</pre></td>
+	<td><p>Soubor neexistuje či nelze vytvořit.</p></td>
+</tr>
+<tr>
+	<td><pre>IOException</pre></td>
+	<td><p>Chyba vstupu/výstupu, předek řady konkrétnějších výjimek, např. <tt>FileNotFoundException</tt>.</p></td>
+</tr>
+</table>
+<HR>
+
+
+
+<HR>
+
+<div class="nadpis2b" id="equals">Překrytí metody <tt>equals</tt></div>
+<ul>
+	<li>Metoda <tt>boolean equals(Object obj)</tt> slouží k&nbsp;porovnání objektů. (Operátor <tt>==</tt> porovnává pouze reference, tedy zda dvě objektové proměnné odkazují na stejné místo
+        v&nbsp;paměti).
+	<li>Programátor si ve své třídě překrytím metody <tt>equals</tt> určí podmínky pro označení dvou objektů za stejné (rovné).
+	<li>Příklad &ndash; dvě osoby budeme považovat za stejné, pokud budou mít stejná rodná čísla:
+	<pre>
+class Osoba {
+
+    private String adresa;
+    private long rodneCislo;  // Rodné číslo není příliš vhodné ukládat jako číslo, ale to nyní pro jednoduchost ignorujme.
+
+    public void setAdresa(String adresa) {
+        this.adresa = adresa;
+    }
+
+    public void setCislo(long rodneCislo) {
+        this.rodneCislo = rodneCislo;
+    }
+    
+    @Override // tato anotace vyznačuje překrytí
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj instanceof Osoba b) {
+            return this.rodneCislo == b.rodneCislo;
+        }
+        return false;
+    }
+    
+    public static void main(String[] args) {
+        Osoba o1 = new Osoba();
+        Osoba o2 = new Osoba();
+        Osoba o3 = new Osoba();
+        o1.setAdresa("Praha");
+        o2.setAdresa("Brno");
+        o3.setAdresa("Ostrava");
+        
+        o1.setCislo(9154185425);
+        o2.setCislo(9154185425);
+        o3.setCislo(8609065146);
+        
+        System.out.println(o1.equals(o2)); // vypíše TRUE
+        System.out.println(o1.equals(o3)); // vypíše FALSE
+    }
+}
+	</pre>
+
+	<li>Při překrývání metody <tt>equals()</tt> musíme dodržet následující pravidla (tzv. <a href="#kontrakt">kontrakt</a>):
+	<ul>
+		<li>musí být reflexivní, tj. <tt>x.equals(x) == true</tt>,
+		<li>musí být symetrická, tj. <tt>x.equals(y) == true</tt> právě tehdy, když <tt>y.equals(x) == true</tt>,
+		<li>musí být tranzitivní, tj. když <tt>x.equals(y) == true</tt> a <tt>y.equals(z) == true</tt>, tak <tt>x.equals(z)</tt> musí vrátit také <tt>true</tt>.
+		<li>musí být konzistentní, tj. pro nezměněné instance vrací vždy stejnou hodnotu,
+		<li>pro parametr <tt>null</tt> musí vracet hodnotu <tt>false</tt>, tj. <tt>x.equals(null)</tt> vrátí <tt>false</tt>.
+	</ul></li>
+
+</ul>
+
+<hr>
+<div class="nadpis2b" id="hashcode">Překrytí metody <tt>hashCode</tt></div>
+<ul>
+	<li><tt>public int hashCode()</tt>
+	<li>Pokud překryjeme metodu <tt>equals</tt>, vždy musíme překrýt i&nbsp;metodu <tt>hashCode</tt>. <strong>Obě metody obvykle umí vygenerovat vývojové prostředí (IDE).</strong>
+	<li>Musí platit (<a href="#kontrakt">kontrakt</a>):
+	<ul>
+		<li>Pro tentýž objekt musí <tt>hashCode()</tt> vracet vždy stejný hešovací kód.
+		<li>Rozhodla-li <tt>equals()</tt>, že jsou si dva objekty rovny, musí <tt>hashCode()</tt> vrátit stejný hešovací kód. Je tedy nutné počítat hodnotu hashcode 
+            přesně z&nbsp;těch hodnot, které porovnáváme v&nbsp;metodě <tt>equals()</tt>. Naopak dva různé objekty by měly generovat dva různé hash kódy.
+		<li>Nejsou-li si objekty rovny podle <tt>equals()</tt>, mohou mít stejný hešovací kód. Může to však zpomalit práci s&nbsp;kolekcemi takových objektů,
+         které využívají hashovací tabulky (např. <tt>HashMap</tt>, <tt>HashSet</tt>).
+	</ul>
+	<li>Samostudium:
+	<ul>
+		<li><a href="http://www.dredwerkz.cz/java_efektivne/JE_08.html" target="_blank">Když překrýváte equals, vždy překryjte také hashCode</a>
+	</ul>
+</ul>
+
+<hr>
+
+<div id="kontejnery" class="nadpis2b">Kontejnery</div>
+<ul>
+<li>Kontejnery slouží k&nbsp;ukládání objektů (ne hodnot primitivních typů!).</li>
+<li>Jsou dynamickými <span class="zlute">alternativami k&nbsp;<strong>polím</strong></span>, oproti nimž mají řadu výhod, např.:
+	<ul>
+	<li>proměnnou velikost,
+	<li>přístup nejen podle číselného indexu,
+	<li>možnost manipulace s&nbsp;objekty (řazení, zjišťování přítomnosti prvku apod.).
+	</ul>
+</li>
+<li>Většinou se používají kontejnery hotové, vestavěné, tj. ty, jež jsou součástí standardní knihovny Java Core API.
+	Kontejnerové třídy najdeme v&nbsp;balíku <tt>java.util</tt>.</li>
+</ul>
+
+<div class="nadpis3">Základní typy kontejnerů</div>
+
+<ul>
+<li>Jsou tři:
+	<ul>
+	<li><span class="zlute">Množiny</span> (implementují rozhraní<tt> Set</tt>). Prvek může být v&nbsp;množině nejvýš jednou, může/nemusí mít určenou polohu. Lze se rychle dotazovat na přítomnost prvku v&nbsp;množině.</li>
+	<li><span class="zlute">Seznamy</span> (implementují rozhraní<tt> List</tt>). Prvek může být v&nbsp;kontejneru víckrát a má určenou
+		jednoznačnou polohu.</li>
+	<li><span class="zlute">Asociativní pole (mapy)</span> (implementují rozhraní <tt>Map</tt>). Struktura uchovávající dvojice klíč&ndash;hodnota,
+		rychlý přístup přes klíč.</li>
+	</ul>
+<li>Množiny a seznamy implementují rozhraní<tt> Collection </tt> a řadí se tak mezi tzv. <em>kolekce</em>.
+</ul>
+
+<div class="nadpis3">Iterátory</div>
+
+<ul>
+<li>Iterátory zajišťují sekvenční přístup k&nbsp;prvkům <span class="zlute"><strong>kolekcí</strong></span>, a to:
+	<ul>
+	<li>v&nbsp;neurčeném pořadí, nebo</li>
+	<li>v&nbsp;určeném pořadí (u&nbsp;uspořádaných kolekcí).</li>
+	</ul>
+<li>Každý iterátor musí implementovat velmi jednoduché rozhraní<tt> Iterator </tt>se třemi metodami:
+	<ul>
+	<li><tt>boolean hasNext()</tt> &ndash; vrací<tt> true</tt>, pokud je iterátor schopen poskytnout další prvek kolekce (v&nbsp;tom případě 
+		metoda<tt> next() </tt>vrátí objekt). Pokud<tt> hasNext() </tt>vrátí<tt> false</tt>, pak metoda<tt> next() </tt>vyhodí
+		výjimku<tt> NoSuchElementException</tt>.
+	<li><tt>Object next()</tt> &ndash; vrací následující prvek kolekce.
+	<li><tt>void remove()</tt> &ndash; odstraní z kolekce prvek naposledy vrácený metodou<tt> next()</tt>.
+	</ul>
+<li>Iterátor k&nbsp;dané kolekci (tj. množině nebo seznamu) získáme pomocí metody<tt> Iterator iterator() </tt>dané kolekce.
+</ul>
+
+<div class="nadpis2b">Kolekce</div>
+<ul>
+<li>jsou kontejnery implementující rozhraní <tt>Collection</tt>.
+<li>Rozhraní kolekce popisuje velmi obecný kontejner, disponující operacemi: přidávání, rušení prvku, získání iterátoru, zjišťování prázdnosti atd.
+</ul>
+
+<div align="center"><img src="img/InheritanceTree.jpg" alt="" width="700" height="436" border="0"></div>
+<div class="titulek">Obrázek 1: Rozhraní <tt>Collection</tt> a strom dědičnosti</div>
+
+<div class="nadpis3">Seznamy</div>
+<ul>
+<li>Lineární struktury.
+<li>Implementují rozhraní <tt>List</tt> (rozšíření <tt>Collection</tt>).
+<li>Prvky lze adresovat indexem (typu<tt> int</tt>).
+<li>Poskytují možnost získat dopředný i&nbsp;zpětný iterátor (pomocí metody<tt> ListIterator listIterator()</tt>).
+<li>Lze pracovat i&nbsp;s&nbsp;podseznamy (získáme metodou<tt> List subList(int fromIndex, int toIndex)</tt>).
+<li>Nejpoužívanějším seznamem je třída <tt>ArrayList</tt>. Nejvíce připomíná klasické pole, ovšem s&nbsp;proměnnou délkou.
+	Pro přístup k&nbsp;jednotlivým prvkům lze používat indexy, protože prvky jsou udržovány v&nbsp;určitém pořadí.
+	Může obsahovat stejné (duplicitní) prvky. Nejčastěji se používá v&nbsp;aplikacích, kde je třeba přistupovat k datům rychle a kde se struktura seznamu příliš často nemění.
+<li>Třída <tt>LinkedList</tt> představuje spojový seznam prvků s&nbsp;možností přidávat/odebírat prvky na začátku nebo konci seznamu. Každý objekt v&nbsp;tomto seznamu
+    obsahuje odkaz na předchozí a odkaz na následující prvek. Díky obousměrnému propojení je možné snadno procházet seznam z&nbsp;obou stran. Nicméně, protože <tt>LinkedList</tt> 
+    nemá indexovanou strukturu jako pole, přístup k&nbsp;prvkům podle indexu vyžaduje procházení seznamu od začátku nebo konce (a tudíž je pomalejší než v&nbsp;seznamu <tt>ArrayList</tt>).
+
+<tt>LinkedList</tt> je vhodný 
+    pro aplikace, kde dochází k&nbsp;častému vkládání nebo odebírání prvků na začátku či konci seznamu. Například ve frontách nebo zásobnících, kde je časté používání 
+    operací typu „přidat na začátek/konec“ nebo „odebrat první/poslední prvek“.
+    
+</ul>
+
+<div class="nadpis3">Množiny</div>
+<ul>
+<li>Množiny se často používají, když je potřeba reprezentovat skupinu jedinečných hodnot, například při filtrování duplicitních dat nebo při práci s&nbsp;jedinečnými klíči.
+<li>Množiny neumožňují duplicity, takže při přidávání prvků se automaticky zajišťuje, že každý prvek je v&nbsp;množině obsažen pouze jednou.
+<li>Prvky v&nbsp;nich mohou být seřazené nebo neseřazené (viz níže).
+<li>Implementují rozhraní <tt>Set</tt> (což je rozšíření <tt>Collection</tt>).
+<li>Umožňují rychle provádět atomické operace:
+  <ul>
+  <li>vkládání prvku metodou <tt>boolean add(Object)</tt> (metoda vrací <tt>false</tt>, pokud množina vkládaný prvek již obsahuje),
+  <li>odebírání prvku metodou <tt>boolean remove(Object)</tt> (metoda vrací <tt>false</tt>, pokud množina odebíraný prvek neobsahuje),
+  <li>dotaz na přítomnost prvku metodou <tt>boolean contains(Object)</tt>.
+  </ul>
+
+<li>Standardní implementace množiny:
+  <ul>
+  <li>Neuspořádané
+  	<ul>
+  	<li>Třída <tt>HashSet</tt>.
+	<li>Příklad: vytvoříme množinu, naplníme ji a testujeme přítomnost prvku:
+	<pre>
+public class Clovek {
+   private final String name;
+    
+   public Clovek(String j) {
+      name = j;    
+   }
+    
+   protected String getName() {
+      return name;
+   }
+}
+	
+import java.util.*;
+public class Neusporadana {
+   public static void main(String[] args) {
+      Set mnozina = new HashSet();
+      Clovek c1 = new Clovek("Karel");
+      Clovek c2 = new Clovek("Eva");
+      Clovek c3 = new Clovek("Petr");
+      mnozina.add(c1);
+      mnozina.add(c2);
+      mnozina.add(c3);
+      System.out.println("Je v&nbsp;mnozine Eva?" + mnozina.contains(c2));
+      Iterator i = mnozina.iterator();
+      while(i.hasNext()) {
+         System.out.println(((Clovek)i.next()).getName()); // // Vypíše jména v&nbsp;náhodném pořadí.
+      }
+   }
+}
+	</pre>
+     <li class="ramecek">Rozhodnutí, jestli při zavolání metody <tt>add</tt> bude prvek do množiny typu <tt>HashSet</tt> přidán (protože jej množina zatím neobsahuje),
+     nebo přidán nebude (protože množina takový prvek již obsahuje), probíhá následovně:
+        <ol>
+            <li>Nejprve se zavolá metoda <tt>hashCode</tt> vkládaného prvku. Pokud se návratová hodnota této metody (celočíselný hash kód) nerovná hash kódu žádného z dosavadních prvků množiny, je prvek vyhodnocen jako unikátní a 
+                je přidán do množiny.
+            <li>Pokud je hash kód vkládaného objektu totožný s&nbsp;hash kódy některých dosavadních prvků množiny, testuje se shodnost vkládaného objektu s&nbsp;těmito objekty pomocí metody <tt>equals</tt>. Pokud metoda v&nbsp;některém případě vrátí 
+                <tt>true</tt>, prvek není do množiny přidán. V&nbsp;opačném případě přidán je.  
+        </ol>
+    <li><b>Kontrolní otázka:</b> Jak je možné vytvořit takové dva objekty, které metoda <tt>equals</tt> vyhodnocuje jako stejné (<tt>true</tt>), avšak přesto je lze oba přidat do jedné neuspořádané množiny?
+        <p>Dodržují tyto objekty v&nbsp;takovém případě kontrakt?</p>
+  	</ul>
+  <li>Uspořádané množiny
+  	<ul>
+	<li>Implementují rozhraní <tt>SortedSet</tt>.
+	<li>Třída <tt>TreeSet</tt>. V&nbsp;<tt>TreeSet</tt> se průběžně udržují prvky seřazené (využívá stromovou strukturu). Již v&nbsp;okamžiku vložení 
+		se vkládaný prvek zařadí do odpovídajícího pořadí vzhledem ke stávajícím prvkům. Vkládání do <tt>TreeSet</tt> je tudíž pomalejší než 
+		do <tt>HashSet</tt>.
+  	<li>Jednotlivé prvky lze tedy iterátorem procházet v&nbsp;přesně definovaném pořadí &ndash; uspořádání podle hodnot prvků.
+	<li>Uspořádání je dáno buďto:
+		<ul>
+    	<li>standardním chováním metody <tt>int compareTo(Object)</tt> vkládaných objektů, pokud implementují 
+			rozhraní <tt>java.lang.Comparable</tt>, příklad:
+			<pre>
+public class ClovekComp implements Comparable {
+   private final String name;
+    
+   public ClovekComp(String j) {
+      name = j;    
+   }
+    
+   protected String getName() {
+      return name;
+   }
+    
+   public int compareTo(Object o) {
+      if (o instanceof ClovekComp c) {
+         return name.compareTo(c.getName()); // porovnáváme lidi jen podle jména
+      }
+      else
+         throw new IllegalArgumentException("Nelze porovnat.");
+   }
+}
+
+import java.util.*;
+public class Mnoziny2 {
+    
+   public static void main(String[] args) {
+      SortedSet mnozina = new TreeSet();
+      ClovekComp c1 = new ClovekComp("Karel");
+      ClovekComp c2 = new ClovekComp("Eva");
+      ClovekComp c3 = new ClovekComp("Petr");
+      mnozina.add(c1);
+      mnozina.add(c2);
+      mnozina.add(c3);
+      Iterator i = mnozina.iterator();
+      while(i.hasNext()) {
+         System.out.println(((ClovekComp)i.next()).getName()); // Vypíše jména v&nbsp;abecedním pořadí: Eva, Karel, Petr.
+      }
+   }
+}
+</pre>
+	    <li>nebo je možné uspořádání definovat pomocí tzv. komparátoru (objektu impl. rozhraní <tt>Comparator</tt>) 
+		poskytnutého při vytvoření množiny. Příklad:
+		<pre>
+import java.util.*;
+
+class ClComparator implements Comparator {
+   public int compare(Object o1, Object o2) {
+      // porovnává lidi jen podle jména
+      if (o1 instanceof Clovek && o2 instanceof Clovek) {
+         Clovek c1 = (Clovek)o1;
+         Clovek c2 = (Clovek)o2;
+         return c1.getName().compareTo(c2.getName());
+      } else
+         throw new IllegalArgumentException("Nelze porovnat.");
+   }
+}
+
+
+import java.util.*;
+public class Mnoziny {
+    
+   public static void main(String[] args) {
+      SortedSet mnozina = new TreeSet(new ClComparator());
+      Clovek c1 = new Clovek("Karel");
+      Clovek c2 = new Clovek("Eva");
+      Clovek c3 = new Clovek("Petr");
+      mnozina.add(c1);
+      mnozina.add(c2);
+      mnozina.add(c3);
+      Iterator i = mnozina.iterator();
+      while(i.hasNext()) {
+         System.out.println(((Clovek)i.next()).getName()); // Vypíše jména v&nbsp;abecedním pořadí: Eva, Karel, Petr.
+      }
+   }
+}
+</pre>
+		</ul>
+    </ul>  
+  </ul>
+  <li>Při pokusu o&nbsp;vložení objektu do množiny <tt>TreeSet</tt> se unikátnost objektu testuje pomocí metody <tt>compareTo()</tt>, případně <tt>Comparator.compare()</tt>. 
+        Aby byl prvek přidán do množiny, musí metoda <tt>compareTo()</tt> (resp. <tt>Comparator.compare()</tt>) při&nbsp;porovnání se všemi stávajícími prvky množiny
+    vracet nenulovou hodnotu.     
+  
+  <li class="ramecek">
+  <b>Kontrakt <tt>compareTo()</tt></b>:
+    <ul>
+        <li><b>Reflexivita:</b> Každý objekt by měl být roven sám sobě (<tt>a.compareTo(a) == 0</tt>).
+        <li><b>Antisymetrie:</b> Pokud <tt>a.compareTo(b) &gt; 0</tt>, pak <tt>b.compareTo(a) &lt; 0</tt>.
+        <li><b>Tranzitivita:</b> Pokud <tt>a.compareTo(b) &gt; 0</tt> a <tt>b.compareTo(c) &gt; 0</tt>, pak také <tt>a.compareTo(c) &gt; 0</tt>.
+        <li>Metoda <tt>compareTo()</tt> musí být konzistentní s&nbsp;metodou <tt>equals()</tt> v&nbsp;tom smyslu, že pokud platí <tt>a.compareTo(b) == 0</tt>, 
+            mělo by platit i&nbsp;<tt>a.equals(b) == true</tt>.
+    </ul>
+  </li>
+  
+  <li>
+    Kolekci lze seřadit i&nbsp;následně (musí samozřejmě obsahovat <i>porovnatelné</i> objekty) statickou metodou<tt> sort(List list) </tt>třídy<tt> Collections</tt>.
+    <span class="zlute">(Pozor, neplést	s&nbsp;rozhraním <tt>Collection</tt>!)</span>
+    Příklad:
+    <pre>
+List seznam = new ArrayList();
+seznam.add("Petr");
+seznam.add("Standa");
+seznam.add("Jirka");
+Collections.sort(seznam);
+for (Object o : seznam) {
+   System.out.println(o);
+}
+</pre>
+    vypíše
+<pre>
+Jirka
+Petr
+Standa
+    </pre>    
+  </li>
+</ul>
+
+<div class="nadpis3">Mapy</div>
+<ul>
+<li>Mapy (asociativní pole, nepřesně také hašovací tabulky nebo haše) fungují v&nbsp;podstatě na stejných principech a požadavcích jako <tt>Set</tt>.
+<li>Ukládají ovšem dvojice (klíč, hodnota) a umožnují rychlé vyhledání dvojice podle hodnoty klíče.
+<li>Pomocí klíče, který je neměnný a unikátní, se vyhledává hodnota. Hodnota je proměnná a může být duplicitní, tj. dva různé klíče mohou mít 
+	stejnou hodnotu.
+<li>Základními metodami jsou: 
+	<ul>
+	<li>vložení prvku: <tt>put(key, value)</tt>,
+	<li>odstranění prvku podle hodnoty klíče: <tt>remove(key)</tt>,
+	<li>dotaz na přítomnost klíče v&nbsp;mapě: <tt>boolean containsKey(key)</tt>,
+	<li>dotaz na přítomnost hodnoty v&nbsp;mapě: <tt>boolean containsValue(value)</tt>,
+	<li>výběr hodnoty odpovídající zadanému klíči: <tt>Object get(key)</tt>.
+	</ul>
+<li>Nejpoužívanější třídou je zde <tt>HashMap</tt>.
+<li>V <tt>TreeMap</tt> jsou jednotlivé prvky seřazeny podle hodnoty klíče. Seřazení klíčů je nezbytné v&nbsp;tom případě, kdy potřebujeme získat z&nbsp;mapy:
+	<ul>
+	<li>největší či nejmenší klíč,
+	<li>„podmapu“ v&nbsp;závislosti na hodnotě klíče.
+	</ul>
+<li><tt>TreeMap</tt> obsahuje všechny metody ze třídy <tt>HashMap</tt> a přidává k&nbsp;nim ještě metody:
+	<ul>
+	<li><tt>key firstKey()</tt> &ndash; vrací nejmenší (první v&nbsp;pořadí) klíč,
+	<li><tt>key lastKey()</tt> &ndash; vrací největší (poslední v&nbsp;pořadí) klíč.
+	</ul>
+</ul>
+
+<div align="center"><img src="img/map.gif" alt="" width="309" height="247" border="0"></div>
+<div class="titulek">Obrázek 2: Rozhraní <tt>Map</tt> a strom dědičnosti</div>
+
+
+<hr>
+
+<div id="porovnatelnost" class="nadpis2b">Porovnatelnost objektů</div>
+<ul>
+<li><strong>Porovnatelnost</strong> objektů je důležitá vlastnost, kterou potřebujeme pro uložení do některých kontejnerů.
+<li>Zjišťujeme, zda jsou objekty sobě rovny, nebo je jeden z nich „větší“ či „menší“ než druhý (u&nbsp;číselných hodnot je význam jasný; 
+	ostatní datové objekty mohou mít porovnatelnost implementovánu prakticky libovolným způsobem). V&nbsp;Javě je porovnatelnost zaručena 
+	tím, že třída implementuje rozhraní <tt>Comparable</tt> (obsahuje jedinou metodu <tt>compareTo()</tt>).
+<li>Mnoho standardních tříd implementuje <tt>Comparable</tt>, u vlastních tříd je však často potřeba implementaci doplnit, nebo použít <tt>Comparator</tt>.
+
+Komparátor (rozhraní <tt>Comparator</tt>) lze použít neomezeně, s&nbsp;libovolnými objekty (záleží pouze na jeho implementaci). Komparátor zajišťuje úplné uspořádání objektů (pomocí 
+	operací porovnání a testu rovnosti), můžeme ho použít jak při explicitním řazení prvků, tak ho předat některým kolekcím pro použití 
+	k&nbsp;vnitřnímu uspořádání.
+<li>Příklad:
+<pre>
+Set mnozina = new HashSet();
+Clovek c1 = new Clovek("Eva");
+Clovek c2 = new Clovek("Eva");
+Clovek c3 = new Clovek("Eva");
+mnozina.add(c1);
+mnozina.add(c2);
+mnozina.add(c3);
+</pre>
+	Výše uvedená množina bude obsahovat 3 prvky.
+
+
+<li>Příklad:
+<pre>
+Set mnozina = new HashSet();
+String c1 = "Eva";
+String c2 = "Eva";
+String c3 = "Eva";
+mnozina.add(c1);
+mnozina.add(c2);
+mnozina.add(c3);
+</pre>
+<li>Výše uvedená množina bude obsahovat pouze 1 prvek. <span style="cursor:pointer" onclick="rozbal()"><u>Proč?</u></span>
+<li id="kRozbaleni" style="display:none">Třída <tt>String</tt> překrývá zděděné metody <tt>equals</tt> a <tt>hashCode</tt> tak, že pokud dvě instance
+	třídy <tt>String</tt> obsahují stejnou posloupnost znaků, vrací metoda <tt>hashCode</tt> stejné číslo (a tudíž metoda <tt>equals</tt> hodnotu <tt>true</tt>).
+	U tříd, které nepřekrývají metody <tt>equals</tt> a <tt>hashCode</tt>, vrací metoda <tt>hashCode</tt> unikátní číslo pro každou instanci a metoda
+    <tt>equals</tt> hodnotu <tt>true</tt> pouze v&nbsp;případě, že se jedná o&nbsp;stejný objekt.
+</ul>
+
+<div id="wrappery" class="nadpis2b">Wrappery pro práci s&nbsp;kolekcemi</div>
+<ul>
+<li>Wrappery jsou objekty, které se „předřadí“ před jiné objekty, převezmou navenek jejich chování a přidají, odeberou či změní právě to, co 
+	je třeba. Existují wrappery i&nbsp;pro kontejnery.
+</ul>
+
+<div class="nadpis3">Synchronizační wrappery</div>
+<ul>
+<li>Všechny standardní implementace kolekcí jsou bez synchronizace vícenásobného přístupu k&nbsp;objektu, takže se ve vícevláknovém prostředí 
+	může stát, že k&nbsp;témuž objektu přistupuje více vláken současně a dojde k&nbsp;přečtení nekonzistentních dat nebo k&nbsp;poškození objektu.
+<li>Máme-li záruku, že ke kolizi nemůže dojít (program je pouze jednovláknový), není třeba zajišťovat synchronizaci. Na tento předpoklad ale 
+	nemůžeme prakticky nikdy spoléhat (zejména pokud píšeme opakovaně použitelný kód) a musíme synchronizaci zajistit buď explicitně (což 
+	je pracnější) nebo použít synchronizační wrapper. Netýká se to „starých“ kontejnerů <tt>Vector</tt> a <tt>Hashtable</tt>, ty mají 
+	synchronizaci již v&nbsp;sobě.
+<li>Wrapper funguje tak, že příslušné statické metodě z&nbsp;třídy <tt>Collections</tt> <span class="zlute">(pozor, neplést 
+	s&nbsp;rozhraním <tt>Collection</tt>!)</span> předáme původní objekt a metoda nám vrátí wrapper k&nbsp;tomuto objektu, který už pak 
+	používáme stejně jako původní objekt. Příklad:
+	<pre>
+<em>// typický příklad - potřebujeme pouze synchronizovanou instanci</em>
+List l = Collections.synchronizedList(new LinkedList());
+
+<em>// pro speciální použití - ponecháváme si i&nbsp;přístup k&nbsp;původní instanci (proměnná s1)</em>
+SortedSet s1 = new TreeSet();
+SortedSet s2 = Collections.synchronizedSortedSet(s1);
+	</pre>
+</ul>
+
+<div class="nadpis3">Wrappery pro zákaz modifikací</div>
+<ul>
+<li>Někdy je třeba zakázat jakékoliv změny v&nbsp;kontejneru. Nejčastěji tehdy, když z&nbsp;nějakého uceleného systému (který se stará 
+	o&nbsp;přípravu dat) předáváme někam ven referenci na kontejner a nechceme, aby ho někdo zvenku měnil.
+<li>Způsob vytvoření wrapperu je obdobný jako v&nbsp;případě synchronizačního wrapperu (viz příklad níže). Pokus o&nbsp;modifikaci 
+	wrapperového kontejneru způsobí výjimku <tt>UnsupportedOperationException</tt>. Původní kontejner samozřejmě lze (přes referenci 
+	na něj) i&nbsp;nadále měnit.
+<li>Příklad
+	<pre>
+// vytvoření seznamu
+List lst = new ArrayList();
+
+// příprava dat apod.
+
+// nyní se vytvoří neměnná kolekce
+Collection c = Collections.unmodifiableCollection(lst);
+
+// pokus o změnu - vyvolá výjimku UnsupportedOperationException
+c.add(new Object());
+	</pre>
+</ul>
+
+<hr>
+<hr>
+<p>Poznámka pod čarou: kontrakt</p>
+<p id="kontrakt" class="footnote">
+V kontextu Javy a obecně objektově orientovaného programování je „kontrakt“ sada pravidel nebo očekávání, která definují, jak se třídy nebo metody mají chovat a jakou mají poskytovat funkcionalitu. Tyto kontrakty jsou nepsané 
+dohody mezi tvůrci a uživateli tříd nebo rozhraní, a jejich porušení může vést k&nbsp;nesprávnému chování aplikace. Kontrakty slouží k&nbsp;udržení konzistence a předvídatelnosti kódu.
+Dodržování kontraktů je klíčové pro předvídatelné chování kódu a pro zajištění konzistence, zejména při vývoji rozsáhlejších aplikací nebo knihoven.
+</p>
+
+<hr>
+<div id="generiky" class="nadpis2b">Generické typy</div>
+
+<ul>
+  <li>Používají se k&nbsp;bližší specifikaci typu objektu.</li>
+  <li>Nejčastější použití je právě v&nbsp;kontejnerech.</li>
+  <li>Pracujeme-li v&nbsp;programu s&nbsp;nějakým seznamem, víme jenom, že je to seznam objektů a nic víc. Samozřejmě si můžeme bokem 
+  	pamatovat, že tam ukládáme jenom řetězce, ale to nic nemění na tom, že runtime systému je srdečně jedno, jaké objekty do seznamu 
+	vkládáme. Stejně tak, chceme-li z&nbsp;tohoto seznamu číst, získáváme zase jenom obecné objekty, které musíme explicitně přetypovat na 
+	řetězec (tj. třídu <tt>String</tt>). A opět &ndash; ačkoliv jako programátoři víme, co v&nbsp;seznamu má být, obecně si nemůžeme být 
+	jisti, zda to tam skutečně je. Což vede buď k&nbsp;tomu, že se budeme ptát, zda získávaný objekt je skutečně řetězcem, a až poté jej 
+	přetypujeme, nebo budeme „riskovat“ runtime výjimku <tt>ClassCastException</tt>. Jak vidíme, nevýhody jsou, a to docela významné.</li>  
+  <li>Použití generických typů zaručuje typovou bezpečnost kolekce, to znamená, že pokud se pokusíme přidat do těchto kolekcí něco jiného,
+  	než jsme nadefinovali, je ohlášena chyba již při kompilaci. Bez použití generických typů by se při snaze přetypovat 
+	prvek seznamu na nekompatibilní objektový typ projevila chyba až při běhu programu).
+  <li>Pro vytvoření seznamu s&nbsp;generickým typem použijeme následující příkaz:
+    <p><tt>List &lt;String&gt; seznam = new ArrayList&lt;String&gt;();</tt></p>
+    <p>Tu druhou špičatou závorku je možné nechat prázdnou. Datový typ se odvodí od té první:</p>
+    <p><tt>List &lt;String&gt; seznam = new ArrayList&lt;&gt;();</tt></p>
+  <li>Takto vytvořený seznam pracuje jen s&nbsp;objekty typu <tt>String</tt>. Jiné objekty tam vložit nelze a také při získávání prvků ze seznamu je nemusíme přetypovávat.
+  <li>Při procházení kolekcí můžeme použít „foreach“ cyklus:
+    <p><tt>
+      for (String s : seznam) { <br>
+      &nbsp;... <br>
+      } <br> 
+    </tt></p>
+  </li>
+  <li>Obecná metoda na výpis prvků seznamu; prvky mohou být libovolného typu:
+  <pre>
+public static void printList(List&lt;?&gt; list) {
+   for (Object elem: list) {
+      System.out.print(elem + " ");
+   }
+}
+	  
+List&lt;Integer&gt; li = Arrays.asList(1, 2, 3);
+List&lt;String&gt;  ls = Arrays.asList("one", "two", "three");
+printList(li);
+printList(ls);
+	  
+</pre>
+  </li>
+  <li>Metodě s&nbsp;argumentem typu <tt>List&lt;?&gt; list</tt> lze předat i&nbsp;seznam bez určeného typu, tedy např. seznam, který obsahuje jeden objekt <tt>String</tt> a jeden <tt>Integer</tt>.
+  <li>Rozdíl mezi<br>
+    <tt>public static void printList(List&lt;?&gt; list)</tt><br>
+    a<br>
+    <tt>public static void printList(List list)</tt><br>
+    spočívá v&nbsp;tom, že v&nbsp;prvním případě už nelze v&nbsp;těle metody <tt>printList</tt> do seznamu <tt>list</tt> vložit žádný další objekt (kromě hodnoty <tt>null</tt>).
+    
+  <li>Nyní si představme, že chceme metodu, která udělá z nějakého seznamu čísel jeho sumu (třída <tt>Number</tt> je nadtřídou všech šesti tříd číselných datových 
+    typů: <tt>Byte</tt>, <tt>Short</tt>, <tt>Integer</tt>, ...):
+<pre>
+public static double suma(List&lt;Number&gt; cisla) {
+   double result = 0;
+   for (Number e : cisla) {
+      result += e.doubleValue();
+   }
+   return result;
+}
+</pre>
+    Chceme-li však použít seznam<tt> List&lt;Integer&gt; </tt>jako parametr při volání metody <tt>suma</tt>, nelze jej použít!!!<br><br>
+	<strong>Proč?</strong><br><br>
+	Třída<tt> Integer </tt>je sice podtřídou třídy<tt> Number</tt>, avšak třída (kolekce)<tt> List&lt;Integer&gt; </tt>není podtřídou 
+	třídy<tt> List&lt;Number&gt;</tt>.
+    Správná definice hlavičky metody suma je:
+    <p>
+      <tt>public static double suma(List&lt;? extends Number&gt; cisla) { <br>
+        &nbsp;... <br>
+        } <br>
+      </tt>
+    </p>
+	Pak je možné při volání metody<tt> suma </tt>použít jako parametr seznam jakýchkoliv objektů, které jsou potomky 
+	třídy<tt> Number</tt>. (A pokud by třída <tt> Number </tt> nebyla abstraktní, bylo by možné použít i&nbsp;její instance.)
+  </li>
+</ul>
+
+
+<hr>
+<div class="nadpis2b">Generické třídy</div>
+<ul>
+
+<li>Generické třídy umožňují ponechat volbu typu objektu (tedy třídy), se kterou bude třída pracovat, až na okamžik vytvoření instance. Pak se ale
+	lze již spolehnout na kompilátor, který zabrání použití nekompatibilních typů.
+	
+<li>Příklad, kdy NENÍ použit generický typ:
+<pre>
+class Trida {
+
+   private Object prvekX;
+   private Object prvekY;
+
+   public Trida(Object valX, Object valY) {
+      prvekX = valX;
+      prvekY = valY;
+   }
+
+   public void setElements(Object valX, Object valY) {
+      prvekX = valX;
+      prvekY = valY;
+   }
+
+   public Object getElementX() {return prvekX;}
+   
+   public Object getElementY() {return prvekY;}
+   
+   public static void main(String[] args) {
+      Trida t = new Trida("A", "B");
+      ...
+      Integer i = (Integer)t.getElementX();
+      // Předchozí příkaz půjde zkompilovat,
+      // ale za běhu způsobí výjimku ClassCastException.
+      }
+   
+}
+</pre>
+
+<li>Příklad, kdy JE použit generický typ:
+<pre>
+class GenerickaTrida&lt;T, U&gt; {
+
+    private T prvekX;
+    private U prvekY;
+
+    public GenerickaTrida(T valX, U valY) {
+        prvekX = valX;
+        prvekY = valY;
+    }
+
+    public void setElements(T valX, U valY) {
+        prvekX = valX;
+        prvekY = valY;
+    }
+
+    public T getElementX() {
+        return prvekX;
+    }
+
+    public U getElementY() {
+        return prvekY;
+    }
+
+    public static void main(String[] args) {
+        GenerickaTrida&lt;String, Character&gt; t = new GenerickaTrida&lt;&gt;("ABCD", 'E');
+        Integer i = (Integer) t.getElementX();
+        // Předchozí příkaz nepůjde zkompilovat
+        // kvůli chybě "inconvertible types".
+    }
+}
+</pre>
+</ul>
+
+<hr>
+<div class="nadpis2b">Generické metody</div>
+<ul>
+<li>Generické metody v&nbsp;Javě jsou metody, které umožňují definovat typové parametry, což poskytuje flexibilitu a typovou bezpečnost při práci s&nbsp;různými datovými typy. 
+Tyto metody umožňují, aby se stejné algoritmy použily pro různé datové typy bez nutnosti přetížení metod nebo duplikace kódu.
+<li>Příklad 1:
+<pre>
+static void fromArrayToCollection(Object[] a, Collection&lt;?&gt; c) {
+   for (Object o : a) {
+      c.add(o);	<span style="color:red">// chyba při překladu: incompatible types</span>
+   }
+}
+
+static &lt;T&gt; void fromArrayToCollection(T[] a, Collection&lt;T&gt; c) {
+   for (T o : a) {
+      c.add(o); <span style="color:red">// kompilátor OK</span>
+   }
+}
+</pre>
+
+<li>Příklad 2:
+<pre>
+static &lt;T extends Comparable&gt; T max(T t1, T t2) {
+   if (t1.compareTo(t2) > 0) {
+      return t1;
+   } else {
+      return t2;
+   }
+}
+
+public static void main(String[] args) {
+   System.out.println(max("A", "B"));
+   System.out.println(max(9, 4));
+}
+</pre>
+
+<li> Příklad 3:
+<pre>
+public &lt;T, S extends T&gt; void copy(List&lt;T&gt; dest, List&lt;S&gt; source) {
+   ...
+}
+</pre>
+
+<br>
+<li><a href="https://docs.oracle.com/javase/tutorial/java/generics/wildcards.html" target="_blank">
+Wildcards (The Java™ Tutorials)
+</a>
+</ul>
+
+<hr><hr>
+
+<div id="theEnd">The End</div>
+</BODY>
+</HTML>

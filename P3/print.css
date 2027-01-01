@@ -1,0 +1,43 @@
+body {
+      color: #000000;
+      background-color : #FFFFFF;
+}
+
+.nadpis3 {
+  color: #000000;
+ }
+ 
+ .nadpis4 {
+  color: #000000;
+ }
+
+.nadpis2 {
+  color: #000000;
+ }
+
+.nadpis2b {
+  color : #000000;
+ }
+
+.pozn { color : #000000 }
+
+
+#theEnd {
+  color : #000000;
+ }
+
+
+.zlute{color : #000000}
+
+tt, pre {
+	color : #000000;
+}
+
+a:link, a:visited {
+	color: #000000;
+}
+
+IMG.presCelou {
+	width : auto;
+	height : auto;
+}

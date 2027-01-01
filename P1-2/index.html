@@ -1,0 +1,500 @@
+<html>
+<head>
+<meta content="text/html; charset=windows-1250" http-equiv="Content-Type">
+  <TITLE>PJJ 1. přednáška – 2. část</TITLE>
+
+<style>
+body {
+      color: #FFFFFF;
+      background-color : #000055;
+     }
+
+.nadpis1 {
+  margin-top : 3%;
+  margin-bottom : 2%;
+  font-size: 230%;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+  text-align: center;
+ }
+
+.nadpis3 {
+  margin-top : 3%;
+  margin-bottom : 2%;
+  font-size: 150%;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+  text-align: center;
+  font-weight : bold;
+  color: #DDEEFF;
+ }
+
+.nadpis2 {
+  margin-top : 3%;
+  margin-bottom : 2%;
+  font-size: 165%;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+  text-align: center;
+  color: #FF8800;
+ }
+
+.nadpis2b {
+  color : #FFFF00;
+  margin-top : 3%;
+  margin-bottom : 2%;
+  font-size : 165%;
+  font-family : Arial CE, Arial, Helvetica, sans-serif;
+  text-align : center;
+  font-weight : bold;
+ }
+
+.pozn { color : #FFFF00 }
+
+.kod {
+  font-size : 65%;
+  font-family : Courier, monospace;
+ }
+
+
+LI {
+  margin-top : 2%;
+  font-size: 100%;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+ }
+
+
+
+ LI UL LI {
+  list-style-type : square;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+ }
+
+LI OL LI {
+  list-style-type : decimal;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+ }
+
+
+P {
+  margin-bottom : 2%;
+  font-size: 135%;
+  font-family: Arial CE, Arial, Helvetica, sans-serif;
+ }
+
+#theEnd {
+  color : #FFFFAA;
+  margin-top : 3%;
+  margin-bottom : 2%;
+  font-size : 270%;
+  font-family : Monotype Corsiva;
+  text-align : center;
+  font-weight : bold;
+ }
+
+IMG {margin-top : 1%;
+     margin-bottom : 1%;
+    }
+
+IMG.presCelou {width : 95%}
+
+.zlute{color : #FFFF00}
+
+tt, pre {
+	color : #C0FFC0;
+	font-size: 120%;
+	font-weight : bold;
+}
+
+.titulek {
+  display: block;
+  text-align: center;
+     margin-bottom : 2%;
+ }
+ 
+.tucne {
+	font-family: "Arial Black";
+	font-weight: normal;
+}
+
+a:link {
+	color:#55ccff;
+}
+a:hover, a:focus {
+	color:#55ccff;
+}
+a:visited {
+	color:#ff55cc;
+} 
+
+</style>
+</head>
+
+<body>
+
+<div class="nadpis1">Programovací jazyk Java</div>
+<div class="nadpis2">1. přednáška – 2. část</div>
+<div class="nadpis2b">Obsah</div>
+<ul>
+<li><a href="#main">Metoda<tt> main</tt></a></li>
+<li><a href="#parametry">Předávání skutečných parametrů metodám</a></li>
+<li><a href="#objekt">Třída a vytvoření objektu</a></li>
+<li><a href="#zapouzdreni">Zapouzdření</a></li>
+<li><a href="#konstruktory">Konstruktory, vytváření a rušení objektů</a></li>
+<li><a href="#thisProm">Využití<tt> this </tt>pro přístup k proměnným</a></li>
+<li><a href="#thisKonstr">Využití<tt> this </tt>pro přístup ke konstruktoru</a></li>
+<li><a href="#vztahy">Vztahy mezi metodami ve třídě</a></li>
+<li><a href="#ruseni">Rušení objektů</a></li>
+<li><a href="#staticke">Statické metody a statické proměnné</a></li>
+</ul>
+
+
+<div class="nadpis2b" id="main">Metoda<tt> main</tt></div>
+<ul>
+<li>Vstupní bod Java aplikace – JVM začne vykonávání programu právě metodou<tt> main</tt>.
+<li>Základní podoba: <tt>public static void main(String[] args) {...}</tt>
+<li>Vysvětlivky:</li>
+    <ul>
+    <li><tt>public </tt>– JVM k ní musí mít přístup.</li>
+    <li><tt>static </tt>– lze ji spustit bez vytvoření instance třídy.</li>
+    <li><tt>void </tt>– nevrací žádnou hodnotu.</li>
+    <li><tt>String[] args </tt>– pole případných argumentů předaných programu při spuštění.</li>
+    </ul>    
+</ul>
+
+
+<div class="nadpis2b" id="parametry">Předávání skutečných parametrů metodám</div>
+<ul>
+<li>Parametry <b class="zlute">primitivních datových typů</b> se předávají výhradně <b class="zlute">hodnotou</b>. To znamená, že metoda si vytvoří kopie skutečných 
+parametrů a s&nbsp;těmi pak pracuje. Metoda nemůže změnit obsah skutečných parametrů.
+</li>
+<li>Parametry typu <b class="zlute">objekt</b> nebo <b class="zlute">pole</b> se metodám předávají také 
+<b class="zlute">hodnotou</b>, avšak je třeba počítat s&nbsp;tím, že touto hodnotou je odkaz neboli reference na objekt/pole. 
+Metoda si tedy vytvoří kopii adresy objektu/pole v&nbsp;paměti a může trvale změnit datové složky objektu nebo prvky pole. 
+</li>
+</ul>
+<HR>
+
+<div class="nadpis2b" id="objekt">Třída a vytvoření objektu</div>
+<ul>
+<li>Třída je základním stavebním kamenem programu v&nbsp;objektově orientovaném programovacím jazyce.
+</li>
+<li>Třída definuje
+	<ul>
+	<li>datové složky (= <font color="#FFFF00">atributy</font>), ve kterých je uložen stav objektu a</li>
+	<li><font color="#FFFF00">metody</font> (tzn. podprogramy), které manipulují s&nbsp;atributy a tím mění stav objektu.</li>
+	</ul>
+</li>
+<li>Objekt je struktura, která je vytvořena podle vzoru třídy. Často se říká, že objekt je <em>instancí</em> třídy.
+</li>
+<li>Pro vytvoření objektu musíme
+	<ul>
+	<li>deklarovat referenční proměnnou typu třída</li>
+	<li>pomocí operátoru <tt>new</tt> nechat vytvořit v paměti objekt a získanou referenci na něj přiřadit do připravené proměnné.</li>
+</ul>
+</li>
+<li>Podle jednoho vzoru (třídy) lze vytvořit libovolné množství objektů, které mají sice stejnou strukturu, ale jinak jsou na sobě navzájem 
+nezávislé a tudíž mohou mít různé stavy (tzn. obsahy členských proměnných &ndash; atributů).
+</li>
+<li>Příklad třídy:<br>
+<pre>
+class Obdelnik {
+  int sirka;
+  int vyska;
+  int getObvod() {
+    return 2 * (sirka + vyska);
+  }
+  int getObsah() {
+    return sirka * vyska;
+  }
+}</pre>
+</li>
+<li>Příklad použití třídy:<br>
+<pre>
+...
+Obdelnik obd = new Obdelnik();
+obd.vyska = 5; obd.sirka = 3;
+int obvod = obd.getObvod();
+...
+</pre>
+<HR>
+</li>
+</ul>
+<div class="nadpis2b" id="zapouzdreni">Zapouzdření (encapsulation)</div>
+<ul>
+<li>Základní pojmy:
+	<ul>
+	<li><strong>Rozhraní třídy</strong> = množina informací, které o sobě třída zveřejňuje.</li>
+	<li><strong>Implementace</strong> je způsob, jak je třída naprogramována, tzn. jak jednotlivé metody dělají to, co dělají.</li>
+	</ul>
+</li>
+<li>Do rozhraní bychom měli zařazovat je to, co ostatní části programu opravdu musí o&nbsp;třídě vědět.
+</li>
+<li>Můžeme například zamezit přímému přístupu k&nbsp;proměnným nebo přímému volání některých metod.
+</li>
+<li>Objekt by měl být černá skříňka s&nbsp;jasně zdokumentovaným rozhraním, tzv. jakýmsi návodem na použití: jak lze objekt vytvořit, co a jak 
+s&nbsp;ním lze dělat.
+</li>
+<li>Zamezení přímého přístupu k&nbsp;proměnné se provádí uvedením modifikátoru přístupu (klíčového slova) <tt>private</tt> v&nbsp;deklaraci proměnné před
+názvem typu, např.<br>
+<pre>private int delka;</pre>
+</li>
+<li>Zamezení přímého přístupu k&nbsp;metodě se provádí uvedením modifikátoru přístupu <tt>private</tt> v hlavičce metody před názvem návratového typu, např.
+<br>
+<pre>private int getID() {return id;}</pre>
+</li>
+<li>Když se zapouzdření projeví jako příliš silné, lze téměř vždy „povolit“. Zpřísnit naopak nelze prakticky nikdy, neboť nevíme, kdo dříve 
+povolené rozhraní již používá.
+</li>
+<li>Příklad &ndash; třída se zapouzdřenou metodou a proměnnými:<br>
+<pre>
+class Osoba {
+  private int vyska;
+  private double hmotnost;
+  private double bmi;
+  
+  private void setBMI(int v, double m) {
+    bmi = m / (v * v);
+  }
+  
+  void setUdaje(int v, double m) {
+    if ((v >= 0) && (m > 0)) {
+      vyska = v;
+      hmotnost = m;
+      setBMI(v, m);
+    }
+  }
+}
+</pre>
+</li>
+<li>Příklad &ndash; povolené a nepovolené použití třídy <tt>Osoba</tt> v&nbsp;jiné třídě:<br>
+<pre>
+Osoba o = new Osoba();
+o.setUdaje(180, 75);   <em>// lze</em>
+o.vyska = 180;         <em>// nelze</em>
+o.setBMI(180, 75);     <em>// nelze</em>
+</pre>
+</li>
+<li>Při pokusu o kompilaci hlásí překladač 2 chyby:
+	<ul>
+	<li><em>vyska has private access in Osoba</em></li>
+	<li><em>setBMI(int,double) has private access in Osoba</em></li>
+	</ul>
+</li>
+<li>Otázka: Které z následujících úprav lze provést ve třídě, jejíž rozhraní již bylo zveřejněno?
+	<ul>
+	<li>odebrat veřejnou proměnnou</li>
+	<li>odebrat soukromou (private) proměnnou</li>
+	<li>odebrat veřejnou metodu</li>
+	<li>odebrat soukromou (private) metodu</li>
+	<li>změnit implementaci (tzn. tělo) veřejné metody</li>
+	<li>změnit implementaci (tzn. tělo) soukromé (private) metody</li>
+	<li>změnit rozhraní (tzn. hlavičku) veřejné metody, např. typy parametrů nebo návratový typ</li>
+	<li>změnit rozhraní (tzn. hlavičku) soukromé (private) metody, např. typy parametrů nebo návratový typ</li>
+	<li>přetížit veřejnou metodu</li>
+	<li>přetížit soukromou (private) metodu</li>
+	</ul>
+</li>
+</ul>
+
+<HR>
+
+<div class="nadpis2b" id="konstruktory">Konstruktor</div>
+<ul>
+<li>Konstruktor je speciální druh metody, která provede inicializaci proměnných (tzn. nastaví jejich počáteční hodnoty) a případně další akce následující
+bezprostředně po vzniku objektu.</li>
+
+<li>Název konstruktoru je shodný s názvem třídy, jejíž instanci tento konstruktor vytváří.</li>
+
+<li>Ve výše uvedeném příkladu jsme vytvářeli objekt<tt> o </tt>jako instanci třídy<tt> Osoba </tt>takto:<tt>
+Osoba&nbsp;o&nbsp;=&nbsp;new&nbsp;Osoba();</tt></li>
+
+<li><tt>Osoba() </tt>zde představuje volání konstruktoru třídy<tt> Osoba()</tt>.</li>
+
+<li>Konstruktor <tt> Osoba() </tt>jsme sice neimplementovali, ale v takovém případě Java volá implicitní konstruktor,
+který nastaví hodnotu všech číselných proměnných na <tt>0</tt>, resp. <tt>0.0</tt>
+(typ<tt> boolean </tt>na hodnotu<tt> false </tt>, typ<tt> char </tt>na hodnotu<tt> '\u0000'</tt>, referenční typy na hodnotu<tt> null</tt>).
+</li>
+
+<li>Můžeme se však rozhodnout vytvořit vlastní (explicitní) konstruktor, např. kvůli inicializaci proměnných
+instance určitými hodnotami nebo za účelem provedení určitých akcí ihned po vytvoření instance třídy.</li>
+
+<li>Jakmile ve třídě definujeme alespoň jeden explicitní konstruktor, překladač již nevytvoří implicitní bezparametrický konstruktor.</li>
+
+<li>Co se tedy děje při vytváření objektu?</li>
+    <ol>
+    <li>Operátor<tt> new </tt>alokuje paměť pro objekt.</li>
+    <li>Proměnné instance se nastaví na výchozí hodnoty.</li>
+    <li>Zavolá se konstruktor.</li>
+    <li>Operátor<tt> new </tt>vrací referenci (odkaz) na nově vytvořený objekt.</li>
+    </ol>
+</ul>
+
+<HR>
+<div class="nadpis3">Vytvoření vlastního konstruktoru</div>
+<ul>
+<li>
+<pre>class Usecka {
+
+  private int d;   <span class=pozn>// proměnná instance</span>
+
+  Usecka () { <span class=pozn>// konstruktor</span>
+    d = 5;
+  }
+
+  Usecka (int delka) {  <span class=pozn>// konstruktor</span>
+    d = delka;
+  }
+
+  void nastavDelku (int delka) {  <span class=pozn>// metoda instance</span>
+    d = delka;
+  }
+
+  int delka () { <span class=pozn>// metoda instance</span>
+    return d;
+  }
+
+  void vytvorObjekty() { <span class=pozn>// metoda instance</span>
+    Usecka prvni = new Usecka();
+    Usecka druha = new Usecka(3);
+    System.out.println("Delka prvni usecky je " + prvni.delka() + ".");
+    System.out.println("Delka druhe usecky je " + druha.delka() + ".");
+    prvni.nastavDelku(1);
+    System.out.println("Delka prvni usecky je " + prvni.delka() + ".");
+  }
+}
+</pre><br><br>
+</li>
+<li>Metoda<tt> vytvorObjekty() </tt>vypíše
+<ul>
+<li>Delka prvni usecky je 5.
+<li>Delka druhe usecky je 3.
+<li>Delka prvni usecky je 1.
+</ul>
+</ul>
+
+<HR>
+<div class="nadpis2b" id="thisProm">Využití<tt> this </tt>pro přístup k proměnným</div>
+
+<ul>
+<li>Klíčové slovo <tt>this</tt> můžeme použít uvnitř metody pro přístup k proměnným instance, mají-li stejný název jako 
+formální parametry metody
+<li>Konstruktor z předchozího příkladu by tedy mohl vypadat také takto:
+<BR>
+<pre>
+class Usecka {
+
+  int delka;
+
+  Usecka (int delka) {
+    this.delka = delka;
+  }
+}
+</pre>
+</ul>
+
+<HR>
+<div class="nadpis2b" id="thisKonstr">Využití<tt> this </tt>pro přístup ke konstruktoru</div>
+
+<ul>
+<li>Klíčové slovo <tt>this</tt> má ještě speciální využití v přetížených konstruktorech. Pomocí něj (bez tečky, ale se závorkami) může konstruktor vyvolat 
+jiný konstruktor stejné třídy. Volání <tt>this()</tt> se vztahuje na ten konstruktor, jehož parametry vyhovují co do počtu a pořadí typů.
+
+<pre>class Usecka {
+
+  private int delka;
+
+  Usecka () {
+    this(5);
+  }
+
+  Usecka (int delka) {
+    this.delka = delka;
+  }
+}
+</pre>
+
+</ul>
+
+<HR>
+<div class="nadpis2b" id="vztahy">Vztahy mezi metodami ve třídě</div>
+
+<ul>
+<li>Metody instance mohou libovolně volat další metody instancí téže třídy. To znamená, že metody jedné třídy
+jsou na stejné úrovni a neexistuje mezi nimi žádný hierarchický vztah.
+<li>Konstruktor třídy může volat všechny metody téže třídy a může volat i libovolný jiný konstruktor téže třídy.
+<li>Metoda smí konstruktor volat pouze prostřednictvím operátoru <tt>new</tt>.
+</ul>
+
+<HR>
+<div class="nadpis2b" id="ruseni">Rušení objektů</div>
+
+<ul>
+<li>Objekty vytváříme pomocí <tt>new</tt>. Jak je ale zrušit?
+<li>Nepotřebné objekty automaticky ruší <i>garbage collector</i>.
+<li>Jak se pozná, že je objekt nepotřebný? Neexistuje na něj žádný odkaz z existujících referenčních proměnných.
+<li>Zneplatnit odkaz můžeme například takto:<br>
+<pre>
+Obdelnik obd = new Obdelnik (3, 5);
+obd = new Obdelnik (7, 10);
+</pre>
+nebo takto:<br>
+<pre>
+Obdelnik obd = new Obdelnik (3, 5);
+obd = null;
+</pre>
+</ul>
+<HR>
+
+<div class="nadpis2b" id="staticke">Statické metody a statické proměnné</div>
+<UL>
+<LI>Pokud v&nbsp;hlavičce metody uvedeme klíčové slovo<tt> static</tt>, vznikne statická metoda, která bude patřit třídě a nikoliv jejím instancím.
+<li>Zatímco metody instance voláme<tt> obj.metoda()</tt>, metody třídy voláme<tt> Třída.metoda()</tt>.
+<li>Metody třídy lze volat i v okamžiku, kdy neexistuje ani jedna instance třídy.
+<li>Pokud v&nbsp;hlavičce proměnné uvedeme klíčové slovo<tt> static</tt>, vznikne statická proměnná, která bude patřit třídě a nikoliv jejím instancím.
+<li>Zatímco k&nbsp;proměnným instance přistupujeme<tt> obj.proměnná</tt>, k&nbsp;proměnným třídy přistupujeme<tt> Třída.proměnná</tt>.
+<li>Ve statických metodách lze přímo volat pouze jiné statické metody a přímo přistupovat pouze ke statickým proměnným.
+<li>V metodách instance lze přímo volat statické metody i metody instance a přímo přistupovat ke statickým proměnným i&nbsp;proměnným instance.
+<li>V&nbsp;rámci dané třídy však není třeba při volání metody třídy nebo při použití proměnné třídy uvádět název třídy (tzn. používáme jen<tt> metoda()</tt>, resp.<tt> proměnná</tt>).
+<li>V&nbsp;téže třídě nelze deklarovat statickou proměnnou stejného jména, jako má proměnná instance.
+<li>V&nbsp;téže třídě nelze definovat statickou metodu stejného jména, jako má metoda instance (při stejných typech parametrů metod).
+<LI>Příkladem statické metody je metoda<tt> main</tt>, která je po spuštění programu volána jako první:<BR>
+<pre>
+public static void main(String[] args) {
+    ...
+}
+</pre>
+
+Poznámka: Parametr této metody (<tt>args</tt>) je pole řetězců zadaných při spouštění programu jako parametry na 
+příkazový řádek (např.<tt> java Vynasob 28 34</tt>). (V&nbsp;IntelliJ IDEA je lze zadat v Run &rarr; Edit Configurations...).
+
+<li>Příklad využití soukromého konstruktoru a statické metody ke kontrole instancí třídy
+	(tzv. <a href="http://cs.wikipedia.org/wiki/Singleton" target="_blank">singleton</a>):
+<pre>
+public class TiskovaFronta {
+
+  static TiskovaFronta tf;
+	
+  private TiskovaFronta(){}
+	
+  static TiskovaFronta getInstance() {
+    if (null == tf)
+      tf = new TiskovaFronta();
+    return tf;
+  }
+}
+
+public class Uloha {
+
+    public static void main(String[] args) {
+        TiskovaFronta m;
+        m = new TiskovaFronta();          //Chyba při kompilaci: "TiskovaFronta() has private access in TiskovaFronta"
+        m = TiskovaFronta.getInstance();  //Správný způsob získání instance.
+        m.tisk("text");
+    }
+}
+</pre>
+</UL>
+
+<hr>
+
+<div id="theEnd">The End</div>
+</body>
+</html>
