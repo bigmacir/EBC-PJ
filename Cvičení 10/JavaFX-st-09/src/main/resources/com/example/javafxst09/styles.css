@@ -1,0 +1,15 @@
+#welcomeText {
+    -fx-font-size: 30;
+}
+
+.button {
+    -fx-font-size: 30;
+}
+
+.yellowBackground {
+    -fx-background-color: yellow;
+}
+
+.greenBackground {
+    -fx-background-color: green;
+}
