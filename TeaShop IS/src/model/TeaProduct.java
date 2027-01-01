@@ -14,7 +14,7 @@ public abstract class TeaProduct {
         this.id = newId;
         this.name = newName;
         this.originCountry = newOriginCountry;
-        this.unitPrice = newUnitPrice; // price for 100g or price per package
+        this.unitPrice = newUnitPrice; // price per package
         this.stockQuantity = newStockQuantity;
     }
 

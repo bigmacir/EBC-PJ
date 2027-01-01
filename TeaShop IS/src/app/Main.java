@@ -1,8 +1,8 @@
-package App;
+package app;
 
-import Model.LooseLeafTea;
-import Model.TeaProduct;
-import Service.TeaShopService;
+import model.LooseLeafTea;
+import model.TeaProduct;
+import service.TeaShopService;
 
 import java.util.Optional;
 
