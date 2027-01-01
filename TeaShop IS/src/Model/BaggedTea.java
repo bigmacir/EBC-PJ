@@ -1,0 +1,39 @@
+package Model;
+
+public class BaggedTea extends TeaProduct {
+    private int packageWeightGrams;
+    private int recommendedTemp;
+
+    public BaggedTea(String newId, String newName, String newOriginCountry,
+                         double newUnitPrice, int newStockQuantity, int newPackageWeightGrams,
+                         int newRecommendedTemp) {
+        super(newId, newName, newOriginCountry, newUnitPrice, newStockQuantity);
+        this.packageWeightGrams = newPackageWeightGrams;
+        this.recommendedTemp = newRecommendedTemp;
+    }
+
+    public int getPackageWeightGrams() {
+        return packageWeightGrams;
+    }
+
+    public void setPackageWeightGrams(int newPackageWeightGrams) {
+        this.packageWeightGrams = newPackageWeightGrams;
+    }
+
+    public int getRecommendedTemp() {
+        return recommendedTemp;
+    }
+
+    public void setRecommendedTemp(int newRecommendedTemp) {
+        this.recommendedTemp = newRecommendedTemp;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + '\n' +
+                "BaggedTea{" +
+                "packageWeightGrams=" + packageWeightGrams +
+                ", recommendedTemp=" + recommendedTemp +
+                '}';
+    }
+}
